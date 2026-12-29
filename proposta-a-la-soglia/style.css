@@ -1,7 +1,7 @@
 /* Proposta A, La soglia. Lo studio della 1, i colori a strati della 5. */
 @font-face { font-family: "Familjen Grotesk"; src: url("../assets/fonts/familjen-grotesk.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 :root {
-  --petrolio: #3e6869;
+  --petrolio: #3e6c6d;
   --scuro: #20363c;
   --salvia: #7e9f99;
   --menta: #bccdb9;
@@ -27,7 +27,7 @@ a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: .2e
 
 /* Ingresso */
 .soglia { height: 340svh; background: var(--petrolio); }
-.scena { position: sticky; top: 0; height: 100svh; min-height: 34rem; overflow: hidden; background: var(--petrolio); }
+.scena { position: sticky; top: 0; height: 100svh; min-height: 18rem; overflow: hidden; background: var(--petrolio); }
 .mondo { --l: max(100vw, 160svh); --h: max(62.5vw, 100svh); position: absolute; inset: 0; }
 .mondo > * { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); will-change: transform; max-width: none; }
 .studio { display: block; height: auto; }
@@ -64,7 +64,7 @@ a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: .2e
 .servizi.spenti span { opacity: 0; }
 .servizi li:nth-child(2)::before, .servizi li:nth-child(2) span { transition-delay: .07s; } .servizi li:nth-child(3)::before { transition-delay: .14s; } .servizi li:nth-child(4)::before { transition-delay: .21s; }
 .servizi li:nth-child(5)::before { transition-delay: .28s; } .servizi li:nth-child(6)::before { transition-delay: .35s; } .servizi li:nth-child(7)::before { transition-delay: .42s; }
-.servizi li:nth-child(1) { --c: #3e6869; --dentro: #dbe6e2; } .servizi li:nth-child(2) { --c: #5d8584; --dentro: #dfe9e4; } .servizi li:nth-child(3) { --c: #7e9f99; --dentro: #e4ece6; } .servizi li:nth-child(4) { --c: #9db7a8; --dentro: #e9efe6; }
+.servizi li:nth-child(1) { --c: #3e6c6d; --dentro: #dbe6e2; } .servizi li:nth-child(2) { --c: #5d8584; --dentro: #dfe9e4; } .servizi li:nth-child(3) { --c: #7e9f99; --dentro: #e4ece6; } .servizi li:nth-child(4) { --c: #9db7a8; --dentro: #e9efe6; }
 .servizi li:nth-child(5) { --c: #bccdb9; --dentro: #f0f3e6; } .servizi li:nth-child(6) { --c: #dccfa4; --dentro: #f8f1da; } .servizi li:nth-child(7) { --c: #dfa98f; --dentro: #f9e9de; }
 
 /* Chi sono */
@@ -89,10 +89,9 @@ summary { cursor: pointer; font-weight: 600; width: fit-content; padding: .3rem 
 @media (max-width: 860px) {
   .testata nav a:not(:last-child) { display: none; }
   .servizi { gap: 1rem; }
-  .servizi li { flex-basis: calc((100% - 1rem) / 2); aspect-ratio: 1 / 1.2; }
-  .servizi span { inset: 24% 13% 7%; font-size: clamp(1.0625rem, 4.5vw, 1.6rem); }
+  .servizi li { flex-basis: calc((100% - 2rem) / 3); }
   .chi { grid-template-columns: minmax(0, 1fr); }
-  .ritratto { justify-self: center; width: 78%; }
+  .ritratto { justify-self: center; width: min(78%, 24rem); }
   .contatti { flex-direction: column; align-items: stretch; gap: 0; }
   .foto { flex: none; width: 74%; align-self: center; aspect-ratio: 1 / 1.05; }
 }
@@ -106,11 +105,31 @@ summary { cursor: pointer; font-weight: 600; width: fit-content; padding: .3rem 
   .fuori h1 { font-size: 1.0625rem; }
   .fuori div { text-align: center; }
   .bottone { margin-top: .6rem; }
-  .dentro { left: 0; right: 0; max-width: none; top: auto; bottom: 4.5svh; padding: 0 1.5rem; text-align: center; text-wrap: balance; font-size: min(8.4vw, 5svh); }
+  .dentro { left: 0; right: 0; max-width: none; top: auto; bottom: 4.5svh; padding: 0 1.5rem; text-align: center; text-wrap: balance; font-size: min(7.4vw, 4.5svh, 2.6rem); }
+}
+@media (max-width: 599px) {
+  .servizi li { flex-basis: calc((100% - 1rem) / 2); aspect-ratio: 1 / 1.2; }
+  .servizi span { inset: 24% 13% 7%; font-size: clamp(1rem, 4.5vw, 1.45rem); }
+}
+/* telefono in orizzontale */
+@media (orientation: landscape) and (max-height: 500px) {
+  .testata { padding-top: 1rem; }
+  .fuori { padding-bottom: 1.4rem; }
+  .citazione p { font-size: 2rem; }
+  .citazione[data-misura="media"] p { font-size: 1.2rem; max-width: 10em; }
+  .citazione[data-misura="lunga"] p { font-size: 1rem; max-width: 13.5em; }
+  .citazione footer { margin-top: .4rem; }
+  .bottone { margin-top: .5rem; padding: .7rem 1.1rem; }
+  .dentro { font-size: 1.7rem; }
+  .chi { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); }
+  .ritratto { width: 100%; }
+  .contatti { flex-direction: row; align-items: flex-end; gap: 2rem; }
+  .contatti h2 { font-size: 3rem; }
+  .foto { flex: 0 0 34%; width: auto; align-self: flex-end; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .soglia { height: 100svh; min-height: 34rem; }
+  .soglia { height: 100svh; min-height: 18rem; }
   .dentro { display: none; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }

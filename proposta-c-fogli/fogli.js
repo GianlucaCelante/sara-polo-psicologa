@@ -20,7 +20,7 @@
   function dolce(x) { x = chiudi(x); return x * x * (3 - 2 * x); }
   function esce(x) { x = chiudi(x); return 1 - Math.pow(1 - x, 4); }
   function misura() {
-    vert = matchMedia('(max-width: 860px)').matches; L = scena.clientWidth; A = scena.clientHeight; t = due.querySelector('.linguetta')[vert ? 'offsetHeight' : 'offsetWidth'];
+    vert = matchMedia('(max-width: 860px) and (max-aspect-ratio: 1/1)').matches; L = scena.clientWidth; A = scena.clientHeight; t = due.querySelector('.linguetta')[vert ? 'offsetHeight' : 'offsetWidth'];
     var w = vert ? L : L - 2 * t, h = vert ? A - 2 * t : A;
     scena.style.setProperty('--w', w + 'px'); scena.style.setProperty('--h', h + 'px'); scena.style.setProperty('--s', Math.max(w, h) * 1.05 + 'px');
     leggi(); u = meta; applica(1);

@@ -77,7 +77,10 @@ summary { cursor: pointer; font-weight: 600; width: fit-content; padding: .3rem 
 .manca { text-decoration: underline dashed 1.5px; text-underline-offset: .26em; }
 .piede { background: var(--bosco); color: #dce8e2; padding: 1.75rem var(--lato) 2.25rem; font-size: 1.05rem; display: grid; gap: .3rem; }
 
-@media (max-width: 860px) {
+@media (max-width: 599px) {
+  .testata nav a:not(:last-child) { display: none; }
+}
+@media (max-width: 860px) and (max-aspect-ratio: 1/1) {
   .testata nav a:not(:last-child) { display: none; }
   .scena { grid-template-columns: minmax(0, 1fr); padding: 4rem var(--lato) 2rem; align-content: center; }
   .scena canvas { grid-column: 1; width: min(calc(100% + var(--lato)), 58svh); margin: 0 calc(var(--lato) * -.5); }
@@ -94,6 +97,19 @@ summary { cursor: pointer; font-weight: 600; width: fit-content; padding: .3rem 
   .ritratto { order: 2; width: 78%; }
   .chi-testo { padding-bottom: 2.5rem; }
   .altri { display: grid; }
+}
+/* telefono in orizzontale */
+@media (orientation: landscape) and (max-height: 500px) {
+  .testata { padding-top: 1rem; }
+  .scena { padding: 3rem 0 1rem var(--lato); }
+  .passo h1 { font-size: 1rem; margin-bottom: .5rem; }
+  .passo h2 { font-size: 2.7rem; }
+  .passo > p { font-size: 1.15rem; margin-top: .6rem; }
+  .citazione[data-misura="breve"] p { font-size: 2.7rem; }
+  .citazione[data-misura="media"] p { font-size: 1.7rem; }
+  .citazione[data-misura="lunga"] p { font-size: 1.25rem; }
+  .citazione footer { margin-top: .5rem; }
+  .bottone { margin-top: .9rem; padding: .7rem 1.2rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
