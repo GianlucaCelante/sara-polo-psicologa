@@ -67,8 +67,8 @@ summary { cursor: pointer; font-weight: 700; width: fit-content; padding: .3rem 
 .due dl { display: grid; gap: .8rem; margin-top: .9rem; font-size: 1.0625rem; line-height: 1.42; }
 .due dl div { display: grid; grid-template-columns: 5.2rem 1fr; }
 .due dt { font-weight: 700; }
-.tre .dentro { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); grid-template-rows: 1fr auto; gap: 2rem clamp(2rem, 5vw, 5rem); align-items: center; }
-.recapiti { font-size: clamp(1.35rem, 2.55vw, 2.9rem); overflow-wrap: anywhere; line-height: 1.4; margin-bottom: 1.4rem; }
+.tre .dentro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); grid-template-rows: 1fr auto; gap: 2rem clamp(2rem, 5vw, 5rem); align-items: center; }
+.recapiti { font-size: clamp(1.3rem, 2.4vw, 2.9rem); overflow-wrap: anywhere; line-height: 1.4; margin-bottom: 1.4rem; }
 .studio { aspect-ratio: 1.15; border-radius: 47% 53% 44% 56% / 52% 46% 54% 48%; }
 .tre footer { grid-column: 1 / -1; font-size: 1rem; line-height: 1.45; }
 .manca { text-decoration: underline dashed 1.5px; text-underline-offset: .28em; }
