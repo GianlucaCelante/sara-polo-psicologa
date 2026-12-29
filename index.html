@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tre proposte per il sito di Sara Polo</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Rethink Sans"; src: url("assets/fonts/rethink-sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: #1b2524; font: 400 1.125rem/1.55 "Rethink Sans", system-ui, sans-serif; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+h1, h2 { font-weight: 500; letter-spacing: -.025em; line-height: 1.08; }
+.pagina { max-width: 82rem; margin: 0 auto; padding: clamp(2.5rem, 6vw, 5.5rem) clamp(1.25rem, 4.5vw, 4rem); }
+h1 { font-size: clamp(2.3rem, 5vw, 4.2rem); max-width: 14em; text-wrap: balance; }
+.intro { margin-top: 1.25rem; max-width: 38em; font-size: 1.2rem; }
+.proposte { list-style: none; margin-top: clamp(2.5rem, 6vw, 5rem); display: grid; gap: clamp(3rem, 7vw, 6rem); }
+.proposta { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: end; color: inherit; text-decoration: none; }
+.quadro { overflow: hidden; border: 1px solid #d5dcda; }
+.quadro img { display: block; width: 100%; height: auto; transition: transform .6s cubic-bezier(.23, 1, .32, 1); }
+.proposta h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+.proposta p { margin-top: .8rem; }
+.apri { display: inline-block; margin-top: 1.2rem; padding: .7rem 1.15rem; border-radius: 3px; background: #1b2524; color: #fff; font-weight: 500; }
+@media (hover: hover) { .proposta:hover img { transform: scale(1.02); } .proposta:hover .apri { background: #1c474f; } }
+:focus-visible { outline: 3px solid #cb9a45; outline-offset: 5px; }
+.serve { margin-top: clamp(3.5rem, 8vw, 7rem); padding-top: 2.5rem; border-top: 1px solid #d5dcda; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); }
+.serve h2 { font-size: clamp(1.6rem, 2.4vw, 2.1rem); }
+.serve ul { padding-left: 1.1em; columns: 2; column-gap: 3rem; }
+.serve li { padding: .2rem 0; break-inside: avoid; }
+@media (max-width: 760px) { .proposta, .serve { grid-template-columns: minmax(0, 1fr); } .serve ul { columns: 1; } }
+@media (prefers-reduced-motion: reduce) { .quadro img { transition: none; } }
+</style>
+</head>
+<body>
+<main class="pagina">
+  <h1>Tre proposte per il sito di Sara Polo</h1>
+  <p class="intro">I contenuti sono gli stessi, cambia il carattere. Aprile tutte e tre, anche dal telefono, e scegli quella in cui ti riconosci. Foto e informazioni mancanti sono segnate come segnaposto.</p>
+
+  <ul class="proposte">
+    <li><a class="proposta" href="proposta-1-la-stanza/">
+      <span class="quadro"><img src="anteprime/1.webp" alt="Due poltrone in una stanza luminosa, con il titolo Uno spazio di ascolto e confronto" width="1440" height="900"></span>
+      <div><h2>1. La stanza</h2><p>Quieta e accogliente. Si entra in uno studio la cui luce cambia dalla mattina alla sera.</p><span class="apri">Apri La stanza</span></div>
+    </a></li>
+    <li><a class="proposta" href="proposta-2-due-forme/">
+      <span class="quadro"><img src="anteprime/2.webp" alt="Una forma rosa e una gialla che si sovrappongono, con il titolo Ogni percorso è unico" width="1440" height="900" loading="lazy"></span>
+      <div><h2>2. Due forme</h2><p>Colorata e diretta, vicina anche ai più giovani. Due forme si incontrano e danno vita a un terzo colore.</p><span class="apri">Apri Due forme</span></div>
+    </a></li>
+    <li><a class="proposta" href="proposta-3-pianura/">
+      <span class="quadro"><img src="anteprime/3.webp" alt="Un filare di pioppi nella nebbia all’alba, con il titolo Fermarsi, dare uno spazio a ciò che si sta vivendo" width="1440" height="900" loading="lazy"></span>
+      <div><h2>3. Pianura</h2><p>Elegante e raccolta. La nebbia si alza su un paesaggio di pianura, fino alla sera.</p><span class="apri">Apri Pianura</span></div>
+    </a></li>
+  </ul>
+
+  <section class="serve">
+    <h2>Per completare il sito servono</h2>
+    <ul>
+      <li>Un ritratto di Sara</li>
+      <li>Le foto dello studio</li>
+      <li>La citazione, con autore e opera</li>
+      <li>Durata e costo di un incontro</li>
+      <li>Giorni e orari</li>
+      <li>Se sono possibili incontri online</li>
+      <li>La partita IVA</li>
+      <li>L’informativa privacy</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

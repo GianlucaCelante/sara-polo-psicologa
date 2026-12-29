@@ -1,0 +1,156 @@
+/* Proposta 1, La stanza. Colori presi dal rendering: parete, petrolio, senape, legno. */
+@font-face {
+  font-family: "Rethink Sans";
+  src: url("../assets/fonts/rethink-sans.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+:root {
+  --parete: #c6d1cd;
+  --parete-chiara: #e6ecea;
+  --carta: #f5f8f7;
+  --petrolio: #1c474f;
+  --inchiostro: #12302f;
+  --senape: #cb9a45;
+  --lato: clamp(1.25rem, 4.5vw, 5rem);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--carta); color: var(--inchiostro);
+  font: 400 1.125rem/1.6 "Rethink Sans", system-ui, sans-serif;
+}
+h1, h2, h3, p, dl, dd, ul, figure, blockquote { margin: 0; padding: 0; }
+h1, h2 { font-weight: 500; letter-spacing: -0.025em; line-height: 1.06; text-wrap: balance; }
+h2 { font-size: clamp(2.1rem, 4vw, 3.6rem); }
+ul { list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--senape); outline-offset: 4px; border-radius: 2px; }
+::selection { background: var(--senape); color: var(--inchiostro); }
+.salta { position: absolute; left: 1rem; top: -5rem; z-index: 20; background: var(--carta); padding: .75rem 1rem; }
+.salta:focus { top: 1rem; }
+
+/* Testata */
+.testata {
+  position: fixed; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 2rem;
+  padding: 1rem var(--lato); min-height: 72px; transition: background-color .3s ease, color .3s ease;
+}
+.testata a { text-decoration: none; }
+.nome { font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+.nome span { font-weight: 400; margin-left: .5em; }
+.testata nav { display: flex; gap: 2rem; font-size: 1rem; }
+.testata nav a { padding: .5rem 0; }
+.testata nav a:hover { text-decoration: underline; }
+[data-luce="sera"] .testata:not(.fuori) { color: #fff; }
+.testata.fuori { background: var(--carta); }
+
+/* La stanza */
+.stanza { position: relative; min-height: max(100svh, 40rem); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; background: var(--parete); }
+.luci { position: absolute; inset: 0; }
+.luci img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 78% 100%; }
+.luci picture { opacity: 0; transition: opacity 1.2s ease; }
+[data-luce="mattina"] [data-ora="mattina"],
+[data-luce="pomeriggio"] [data-ora="pomeriggio"],
+[data-luce="sera"] [data-ora="sera"] { opacity: 1; }
+.luci::after { content: ""; position: absolute; inset: 0 0 auto; height: 45%; background: linear-gradient(rgb(16 32 42 / .55), rgb(16 32 42 / 0)); opacity: 0; transition: opacity 1.2s ease; }
+[data-luce="sera"] .luci::after { opacity: 1; }
+.stanza-testo { position: relative; padding: clamp(6.25rem, 14vh, 9.5rem) var(--lato) 0; max-width: calc(39rem + var(--lato)); transition: color .8s ease; }
+.stanza h1 { font-size: clamp(2.7rem, 6vw, 5.4rem); line-height: 1; letter-spacing: -0.035em; }
+.stanza-testo p { margin-top: 1.4rem; max-width: 29rem; font-size: clamp(1.1rem, 1.4vw, 1.25rem); line-height: 1.5; }
+[data-luce="sera"] .stanza-testo { color: #fff; }
+.bottone {
+  display: inline-block; margin-top: 1.8rem; padding: .95rem 1.5rem; background: var(--petrolio); color: #fff; border-radius: 3px;
+  text-decoration: none; font-weight: 500; font-variant-numeric: tabular-nums; transition: background-color .2s ease, transform .16s var(--ease-out);
+}
+.bottone:hover { background: var(--inchiostro); }
+.bottone:active { transform: scale(.98); }
+[data-luce="sera"] .bottone { background: #ffe0b0; color: var(--inchiostro); }
+.ore { position: relative; border: 0; margin: 0 0 1.75rem; padding: 0 var(--lato); display: flex; align-items: center; color: #fff; }
+.ore legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ore label { cursor: pointer; }
+.ore input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ore span { display: block; padding: .65rem 1.05rem; background: rgb(18 48 47 / .82); font-size: 1rem; transition: background-color .2s ease, color .2s ease; }
+.ore label:first-of-type span { border-radius: 3px 0 0 3px; }
+.ore label:last-of-type span { border-radius: 0 3px 3px 0; }
+.ore label:hover span { background: var(--inchiostro); }
+.ore input:checked + span { background: var(--carta); color: var(--inchiostro); }
+.ore input:focus-visible + span { outline: 3px solid var(--senape); outline-offset: 2px; }
+
+/* Incontro */
+.incontro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; background: var(--parete-chiara); }
+.incontro img { width: 100%; height: 100%; max-height: 52rem; object-fit: cover; }
+.incontro figure { height: 100%; }
+.incontro-testo { padding: clamp(3.5rem, 8vw, 8rem) var(--lato) clamp(3.5rem, 8vw, 8rem) clamp(1.25rem, 7vw, 8rem); }
+.grande { font-size: clamp(1.45rem, 2.35vw, 2.15rem); line-height: 1.35; letter-spacing: -0.015em; max-width: 27em; text-wrap: pretty; }
+.grande + .grande { margin-top: 1.4em; }
+
+/* Percorso */
+.percorso { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--petrolio); color: #eef4f2; }
+.percorso-testo { padding: clamp(4rem, 9vw, 9rem) clamp(1.25rem, 5vw, 6rem) 3rem var(--lato); }
+.percorso-testo p { margin-top: 1.5rem; max-width: 34rem; font-size: 1.2rem; }
+.dall-alto { grid-column: 2; grid-row: 1 / span 2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.aree { padding: 1rem clamp(1.25rem, 5vw, 6rem) clamp(4rem, 9vw, 9rem) var(--lato); }
+.aree h3 { font-size: 1.125rem; font-weight: 400; color: #bcd2d0; margin-bottom: .75rem; }
+.aree li { font-size: clamp(1.3rem, 1.9vw, 1.7rem); line-height: 1.3; letter-spacing: -0.012em; padding: .72rem 0; border-bottom: 1px solid rgb(255 255 255 / .2); }
+
+/* Citazione */
+.citazione { background: var(--parete); padding: clamp(5rem, 12vw, 11rem) var(--lato); }
+.citazione blockquote { max-width: 60rem; margin: 0 auto; }
+.citazione p { font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.12; letter-spacing: -0.03em; }
+.citazione footer { margin-top: 1.5rem; }
+
+/* Chi sono */
+.chi { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 7vw, 8rem); padding: clamp(4rem, 9vw, 9rem) var(--lato); align-items: start; }
+.segnaposto { background: linear-gradient(160deg, var(--parete-chiara), var(--parete)); display: grid; place-items: end start; padding: 1.25rem; line-height: 1.35; font-size: 1rem; }
+.ritratto { aspect-ratio: 4 / 5; position: sticky; top: 6rem; }
+.attacco { margin-top: 1.5rem; font-size: clamp(1.2rem, 1.7vw, 1.45rem); line-height: 1.45; max-width: 34em; }
+.studi { margin-top: clamp(2.5rem, 5vw, 4rem); }
+.studi div { display: grid; grid-template-columns: 7rem 1fr; padding: 1.35rem 0; border-top: 1px solid var(--parete); }
+.studi dt { font-weight: 600; font-variant-numeric: tabular-nums; }
+.studi small { display: block; font-size: 1rem; color: #41605e; }
+
+/* Informazioni pratiche */
+.pratiche { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 7vw, 8rem); padding: 0 var(--lato) clamp(4rem, 9vw, 9rem); }
+.pratiche dl { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(1.5rem, 4vw, 4rem); }
+.pratiche dt { font-weight: 600; }
+.manca { color: #41605e; text-decoration: underline dashed 1px; text-underline-offset: .3em; }
+
+/* Contatti: la stessa stanza, di sera */
+.contatti { position: relative; min-height: max(92svh, 42rem); display: flex; align-items: flex-start; background: #24424f; color: #fff; overflow: hidden; }
+.contatti img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 85% 100%; }
+.contatti-testo { position: relative; padding: clamp(4rem, 9vw, 8rem) var(--lato) 24rem; max-width: 52rem; }
+.contatti h2 { max-width: 13em; margin-bottom: 2rem; }
+.riga { font-size: clamp(1.35rem, 2.4vw, 2rem); letter-spacing: -0.015em; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.contatti address { font-style: normal; margin-top: 1.5rem; font-size: 1.15rem; }
+
+/* Piede */
+.piede { background: var(--inchiostro); color: #d5e2df; padding: 2.5rem var(--lato) 3rem; font-size: 1rem; display: grid; gap: .5rem; }
+.piede .manca { color: #ffe0b0; }
+.nota { margin-top: 1rem; }
+
+@media (max-width: 860px) {
+  .testata nav a:not(:last-child) { display: none; }
+  .incontro, .chi, .pratiche, .percorso { grid-template-columns: minmax(0, 1fr); }
+  .incontro figure { order: 2; }
+  .incontro-testo { padding-left: var(--lato); }
+  .percorso-testo { padding-right: var(--lato); padding-bottom: 2.5rem; }
+  .dall-alto { grid-column: 1; grid-row: auto; aspect-ratio: 1; }
+  .aree { padding: 2.5rem var(--lato) 4rem; }
+  .ritratto { position: static; }
+  .contatti-testo { padding-bottom: 26rem; }
+}
+@media (max-aspect-ratio: 4/5) {
+  .luci img, .contatti img { object-position: 50% 100%; }
+}
+@media (max-width: 480px) {
+  .nome span { display: block; margin: 0; font-size: 1rem; }
+  .studi div { grid-template-columns: 5.2rem 1fr; }
+  .ore { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}

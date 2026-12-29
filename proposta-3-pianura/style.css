@@ -1,0 +1,93 @@
+/* Proposta 3, Pianura. Dall'alba nella nebbia alla sera con una finestra accesa. */
+@font-face { font-family: "Petrona"; src: url("../assets/fonts/petrona.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Ysabeau"; src: url("../assets/fonts/ysabeau.woff2") format("woff2"); font-weight: 1 1000; font-display: swap; }
+:root {
+  --carta: #f3f6ee;
+  --rugiada: #dde5d8;
+  --bosco: #20352b;
+  --campo: #55693a;
+  --notte: #1b3044;
+  --lume: #ffcf8f;
+  --lato: clamp(1.25rem, 5vw, 6rem);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--carta); color: var(--bosco); font: 400 1.3125rem/1.62 "Petrona", Georgia, serif; font-variant-numeric: oldstyle-nums; }
+h1, h2, p, dl, dd, ul, blockquote { margin: 0; padding: 0; }
+h1, h2 { font-weight: 400; letter-spacing: -0.018em; line-height: 1.08; text-wrap: balance; }
+ul { list-style: none; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--campo); outline-offset: 4px; }
+.sera :focus-visible, .piede :focus-visible { outline-color: var(--lume); }
+::selection { background: var(--campo); color: #fff; }
+.salta { position: absolute; left: 1rem; top: -6rem; z-index: 20; background: var(--carta); padding: .75rem 1rem; }
+.salta:focus { top: 1rem; }
+
+/* Alba */
+.alba { height: 165svh; }
+.veduta { position: sticky; top: 0; height: 100svh; min-height: 36rem; overflow: hidden; background: #d3dfe0; }
+.veduta img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 72% 100%; }
+.testata { position: relative; display: flex; align-items: flex-start; gap: clamp(2rem, 6vw, 6.5rem); padding: 1.75rem var(--lato); font: 500 1.1875rem/1.3 "Ysabeau", sans-serif; }
+.testata nav { display: flex; gap: 2.2rem; }
+.testata nav a { text-decoration: none; }
+.testata nav a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.alba-testo { position: relative; padding: clamp(1.5rem, 7vh, 5rem) var(--lato) 0; }
+.alba-testo p { width: fit-content; margin-top: 1.4rem; font-size: clamp(1.25rem, 1.6vw, 1.45rem); line-height: 1.5; font-variant-numeric: lining-nums; }
+.alba h1 { font-size: clamp(2.7rem, 5.9vw, 5.6rem); line-height: 1.03; max-width: 11.6em; letter-spacing: -0.025em; }
+
+/* Lettera */
+.lettera { position: relative; background: var(--carta); padding: clamp(5rem, 11vw, 11rem) var(--lato) clamp(4rem, 8vw, 8rem); }
+.lettera p { max-width: 25em; margin: 0 auto; font-size: clamp(1.55rem, 2.5vw, 2.15rem); line-height: 1.42; letter-spacing: -0.008em; text-wrap: pretty; }
+.lettera p + p { margin-top: 1.1em; }
+
+/* Capitoli: titolo a margine, testo in colonna */
+.capitolo { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); padding: clamp(3.5rem, 7vw, 7rem) var(--lato); position: relative; }
+.capitolo::before { content: ""; position: absolute; top: 0; left: var(--lato); right: var(--lato); height: 1px; background: #bccab9; }
+.citazione + .capitolo::before { display: none; }
+.capitolo h2 { font-size: clamp(2.1rem, 3.4vw, 3.1rem); position: sticky; top: 2rem; align-self: start; }
+.corpo > p { max-width: 34em; }
+.corpo > p + p { margin-top: 1.1em; }
+.corpo .attacco { font-size: clamp(1.55rem, 2.3vw, 2rem); line-height: 1.32; max-width: 24em; text-wrap: pretty; }
+.indice { margin-top: clamp(2.5rem, 5vw, 4.5rem); columns: 2; column-gap: clamp(2rem, 5vw, 5rem); }
+.indice li { break-inside: avoid; font-size: clamp(1.35rem, 1.85vw, 1.65rem); line-height: 1.28; padding: .6rem 0 .6rem 1.2em; text-indent: -1.2em; }
+
+/* Citazione */
+.citazione { background: var(--rugiada); padding: clamp(5rem, 12vw, 12rem) var(--lato); text-align: center; }
+.citazione p { font-size: clamp(2.1rem, 5vw, 4.6rem); line-height: 1.1; letter-spacing: -0.025em; font-weight: 300; }
+.citazione footer { margin-top: 1.4rem; font: 500 1.1875rem/1.4 "Ysabeau", sans-serif; }
+
+/* Ritratto */
+.margine h2 { position: static; }
+.ritratto { width: min(100%, 27rem); aspect-ratio: 4 / 5; margin-top: 2rem; background: linear-gradient(#cddadb, #e9e8d6 70%, #d3dcc4); display: flex; align-items: flex-end; padding: 1.1rem 1.25rem; font: 500 1.125rem/1.3 "Ysabeau", sans-serif; }
+
+/* Informazioni pratiche */
+.pratiche { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem clamp(2rem, 5vw, 5rem); margin: 0; }
+.pratiche dt { font-size: 1.45rem; line-height: 1.3; }
+.manca { font: 500 1.1875rem/1.4 "Ysabeau", sans-serif; text-decoration: underline dashed 1px; text-underline-offset: .3em; }
+
+/* Sera */
+.sera { position: relative; background: var(--notte); color: #f6efe2; overflow: hidden; }
+.sera img { width: 100%; height: auto; min-height: 44rem; object-fit: cover; object-position: 22% 100%; margin-top: -9rem; -webkit-mask: linear-gradient(transparent, #000 34%); mask: linear-gradient(transparent, #000 34%); }
+.sera-testo { position: relative; z-index: 1; padding: clamp(4.5rem, 9vw, 9rem) var(--lato) 0; }
+.sera h2 { font-size: clamp(2.4rem, 5.2vw, 4.8rem); max-width: 12em; }
+.recapiti { margin: 2rem 0 1.25rem; font-size: clamp(1.5rem, 2.5vw, 2.1rem); line-height: 1.5; font-variant-numeric: lining-nums; }
+
+.piede { background: #14241d; color: #d6e0d2; padding: 2.5rem var(--lato) 3rem; font: 500 1.0625rem/1.5 "Ysabeau", sans-serif; font-variant-numeric: lining-nums; display: grid; gap: .45rem; }
+.piede .manca { font-size: inherit; color: var(--lume); }
+
+@media (max-width: 860px) {
+  body { font-size: 1.25rem; }
+  .testata { justify-content: space-between; }
+  .testata nav { gap: 0; }
+  .testata nav a:not(:last-child) { display: none; }
+  .alba { height: 145svh; }
+  .capitolo { grid-template-columns: minmax(0, 1fr); }
+  .capitolo h2 { position: static; }
+  .indice { columns: 1; }
+  .sera img { margin-top: -3rem; min-height: 0; height: 26rem; object-position: 24% 100%; }
+}
+@media (max-aspect-ratio: 4/5) { .veduta img { object-position: 60% 100%; } }
+@media (max-width: 480px) { .pratiche { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .alba { height: 100svh; } }
