@@ -55,7 +55,7 @@ a:hover { text-decoration-thickness: 2px; }
 [data-luce="mattina"] [data-ora="mattina"],
 [data-luce="pomeriggio"] [data-ora="pomeriggio"],
 [data-luce="sera"] [data-ora="sera"] { opacity: 1; }
-.luci::after { content: ""; position: absolute; inset: 0 0 auto; height: 45%; background: linear-gradient(rgb(16 32 42 / .55), rgb(16 32 42 / 0)); opacity: 0; transition: opacity 1.2s ease; }
+.luci::after { content: ""; position: absolute; inset: 0 0 auto; height: 60%; background: linear-gradient(rgb(16 32 42 / .55), rgb(16 32 42 / 0)); opacity: 0; transition: opacity 1.2s ease; }
 [data-luce="sera"] .luci::after { opacity: 1; }
 .stanza-testo { position: relative; padding: clamp(6.25rem, 14vh, 9.5rem) var(--lato) 0; max-width: calc(39rem + var(--lato)); transition: color .8s ease; }
 .stanza h1 { font-size: clamp(2.7rem, 6vw, 5.4rem); line-height: 1; letter-spacing: -0.035em; }

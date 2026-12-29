@@ -81,6 +81,7 @@ a:hover { text-decoration-thickness: 2px; }
   body { font-size: 1.25rem; }
   .testata { justify-content: space-between; }
   .testata nav { gap: 0; }
+  .alba-testo p { max-width: 15em; }
   .testata nav a:not(:last-child) { display: none; }
   .alba { height: 145svh; }
   .capitolo { grid-template-columns: minmax(0, 1fr); }
