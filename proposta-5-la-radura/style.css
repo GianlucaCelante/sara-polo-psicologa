@@ -1,0 +1,114 @@
+/* Proposta 5, La radura. Fogli di carta sovrapposti: al centro si apre un posto chiaro. */
+@font-face { font-family: "Young Serif"; src: url("../assets/fonts/young-serif.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("../assets/fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --chiaro: #fdf9e6;
+  --sole: #f9edb4;
+  --prato: #c3d67e;
+  --foglia: #7cbd90;
+  --bosco: #217577;
+  --lago: #1f5a80;
+  --notte: #1b3461;
+  --testo: #13274b;
+  --lato: clamp(1.25rem, 6vw, 7rem);
+  --ombra: drop-shadow(0 -7px 9px rgb(10 24 48 / .26));
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--notte); color: var(--testo); font: 400 1.1875rem/1.6 "Hanken Grotesk", system-ui, sans-serif; overflow-x: clip; }
+h1, h2, p, dl, dd, ul, blockquote { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2 { font-family: "Young Serif", Georgia, serif; font-weight: 400; line-height: 1.06; letter-spacing: -0.015em; text-wrap: balance; }
+h2 { font-size: clamp(2.2rem, 4vw, 3.7rem); }
+a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid var(--bosco); outline-offset: 4px; border-radius: 2px; }
+.testata :focus-visible, .chi :focus-visible, .piede :focus-visible { outline-color: var(--sole); }
+::selection { background: var(--foglia); color: var(--testo); }
+.salta { position: absolute; left: 1rem; top: -5rem; z-index: 9; background: #fff; padding: .75rem 1rem; }
+.salta:focus { top: 1rem; }
+
+/* La radura. --q e' un centesimo dell'altezza dell'immagine a schermo: il testo segue l'apertura */
+.radura { --q: calc(max(100vw / 1.6, 100svh, 36rem) / 100); position: relative; height: max(100svh, 36rem); overflow: hidden; background: var(--notte); }
+.radura img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: apre 2.2s cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes apre { from { transform: scale(1.14); } }
+.testata { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; padding: 1.5rem clamp(1.25rem, 3vw, 3rem); color: #fff; font-weight: 500; line-height: 1.3; }
+.testata a { text-decoration: none; }
+.testata a:hover { text-decoration: underline; text-decoration-thickness: 1.5px; }
+.testata nav { display: flex; gap: 2rem; }
+.centro { position: absolute; left: 49.2%; top: 49%; translate: -50% -50%; width: calc(var(--q) * 72); text-align: center; }
+.centro h1 { font-size: calc(var(--q) * 7.1); }
+.centro p { margin-top: calc(var(--q) * 1.6); font-size: max(1.05rem, calc(var(--q) * 2.1)); line-height: 1.35; }
+.bottone { display: inline-block; white-space: nowrap; margin-top: calc(var(--q) * 2.4); padding: .85rem 1.6rem; background: var(--bosco); color: #fff; border-radius: 99px; font-weight: 600; text-decoration: none; transition: background-color .2s ease, transform .16s cubic-bezier(0.23, 1, 0.32, 1); }
+.bottone:hover { background: #175a5c; }
+.bottone:active { transform: scale(.98); }
+
+/* Ogni sezione e' un foglio che copre il precedente */
+.foglio { position: relative; background: var(--foglio); }
+.bordo { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); width: 100%; height: clamp(40px, 7vw, 100px); fill: var(--foglio); filter: var(--ombra); display: block; clip-path: inset(-40px 0 0 0); pointer-events: none; }
+
+.lettera { --foglio: var(--chiaro); padding: clamp(3.5rem, 7vw, 7rem) var(--lato) clamp(4rem, 8vw, 8rem); }
+.lettera p { max-width: 27em; margin: 0 auto; font-size: clamp(1.4rem, 2.35vw, 2.05rem); line-height: 1.42; letter-spacing: -0.01em; text-wrap: pretty; }
+.lettera p + p { margin-top: 1em; font-family: "Young Serif", Georgia, serif; }
+
+/* Percorso: sette aree, sette fogli, dal chiaro al profondo */
+.percorso { background: var(--chiaro); }
+.percorso-testo { padding: 0 var(--lato) clamp(5rem, 9vw, 9rem); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); }
+.percorso-testo p { max-width: 36em; }
+.strati li { --foglio: #f9edb4; position: relative; background: var(--foglio); padding: clamp(.6rem, 1.4vw, 1.5rem) var(--lato) clamp(2.6rem, 6.4vw, 6.4rem); font-family: "Young Serif", Georgia, serif; font-size: clamp(1.55rem, 3.3vw, 3.1rem); line-height: 1.12; letter-spacing: -0.015em; }
+.strati li:last-child { padding-bottom: clamp(3rem, 7vw, 7rem); }
+.strati li:nth-child(2) { --foglio: #e3e28f; }
+.strati li:nth-child(3) { --foglio: #c3d67e; }
+.strati li:nth-child(4) { --foglio: #7cbd90; }
+.strati li:nth-child(5) { --foglio: #217577; color: #fff; }
+.strati li:nth-child(6) { --foglio: #1f5a80; color: #fff; }
+.strati li:nth-child(7) { --foglio: #1b3461; color: #fff; }
+.strati span { position: relative; display: block; }
+
+/* Chi sono */
+.chi { background: var(--notte); color: #eaf1f6; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(3rem, 8vw, 9rem); align-items: center; padding: clamp(2rem, 4vw, 4rem) var(--lato) clamp(9rem, 18vw, 17rem); }
+.ritratto { position: relative; aspect-ratio: 1 / 1.12; display: grid; place-items: center; text-align: center; line-height: 1.35; color: var(--testo); }
+.ritratto i { position: absolute; box-shadow: inset 7px 10px 14px rgb(10 24 48 / .34); }
+.ritratto i:nth-child(1) { inset: 0; background: var(--lago); border-radius: 58% 42% 47% 53% / 46% 55% 45% 54%; }
+.ritratto i:nth-child(2) { inset: 6% 7% 7% 6%; background: var(--foglia); border-radius: 54% 46% 52% 48% / 50% 52% 48% 50%; }
+.ritratto i:nth-child(3) { inset: 13% 13% 14% 13%; background: var(--sole); border-radius: 50% 50% 47% 53% / 54% 47% 53% 46%; }
+.ritratto span { position: relative; }
+.chi-testo p { text-wrap: pretty; margin-top: 1.2rem; max-width: 34em; }
+.chi-testo .attacco { margin-top: 1.6rem; font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.38; }
+
+.citazione { --foglio: var(--foglia); padding: clamp(3rem, 6vw, 6rem) var(--lato) clamp(9rem, 17vw, 16rem); text-align: center; }
+.citazione p { font-family: "Young Serif", Georgia, serif; font-size: clamp(2.1rem, 5.2vw, 4.9rem); line-height: 1.06; letter-spacing: -0.02em; text-wrap: balance; }
+.citazione footer { margin-top: 1.4rem; }
+
+.pratiche { --foglio: var(--sole); padding: clamp(2.5rem, 5vw, 5rem) var(--lato) clamp(8rem, 14vw, 14rem); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.75rem clamp(2rem, 5vw, 5rem); }
+.pratiche dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem 3rem; }
+.pratiche dt { font-weight: 700; }
+.manca { text-decoration: underline dashed 1.5px; text-underline-offset: .3em; }
+
+.contatti { --foglio: var(--chiaro); padding: clamp(2.5rem, 5vw, 5rem) var(--lato) clamp(9rem, 15vw, 15rem); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: center; }
+.recapiti { margin-top: 1.75rem; font-size: clamp(1.45rem, 2.7vw, 2.4rem); line-height: 1.45; letter-spacing: -0.015em; font-weight: 500; }
+.contatti address { font-style: normal; margin-top: 1.25rem; }
+.studio { aspect-ratio: 4 / 3; background: var(--prato); border-radius: 47% 53% 44% 56% / 52% 46% 54% 48%; box-shadow: inset 7px 10px 14px rgb(10 24 48 / .28); display: grid; place-items: center; text-align: center; padding: 1rem; }
+
+.piede { --foglio: var(--notte); color: #dbe5ee; padding: 1.5rem var(--lato) 3rem; font-size: 1rem; display: grid; gap: .45rem; }
+
+@media (max-aspect-ratio: 4/5) {
+  /* Sul telefono il nome cade sui fogli piu' chiari: un velo scuro lo tiene leggibile */
+  .radura::after { content: ""; position: absolute; inset: 0 0 auto; height: 9rem; background: linear-gradient(rgb(19 39 75 / .72), rgb(19 39 75 / 0)); }
+  .radura { --q: calc(max(100vw * 1.7778, 100svh, 36rem) / 100); }
+  .centro { left: 52%; top: 45%; width: min(calc(var(--q) * 29), 84vw); }
+  .centro h1 { font-size: min(calc(var(--q) * 4.1), 9.6vw); }
+  .centro p { margin-top: 1rem; }
+  .centro .bottone { margin-top: 1.1rem; padding: .8rem 1.1rem; font-size: min(1.125rem, 4.4vw); }
+}
+@media (max-width: 860px) {
+  .testata nav a:not(:last-child) { display: none; }
+  .percorso-testo, .chi, .pratiche, .contatti { grid-template-columns: minmax(0, 1fr); }
+  .chi { gap: 2.5rem; }
+  .ritratto { order: 2; max-width: 26rem; width: 100%; justify-self: center; }
+}
+@media (max-width: 480px) { .pratiche dl { gap: 1.5rem; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}

@@ -1,0 +1,95 @@
+/* Proposta 6, Il fiume. A sinistra l'acqua, che resta; a destra le parole, che scorrono. */
+@font-face { font-family: "Commissioner"; src: url("../assets/fonts/commissioner.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --inchiostro: #18292b;
+  --fiume: #0e6663;
+  --sasso: #e4e7e3;
+  --lato: clamp(1.5rem, 5vw, 6rem);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--inchiostro); font: 400 1.125rem/1.62 "Commissioner", system-ui, sans-serif; }
+h1, h2, p, dl, dd, ul, blockquote { margin: 0; padding: 0; }
+ul { list-style: none; }
+/* Terminali svasati, come lettere incise nella pietra */
+h1, h2, .ampio, .citazione p, .recapiti { font-variation-settings: "FLAR" 100, "VOLM" 60; }
+h1, h2 { font-weight: 350; line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
+h2 { font-size: clamp(2.1rem, 3.3vw, 3.1rem); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--fiume); outline-offset: 4px; }
+::selection { background: var(--fiume); color: #fff; }
+.salta { position: absolute; left: 1rem; top: -5rem; z-index: 9; background: #fff; padding: .75rem 1rem; }
+.salta:focus { top: 1rem; }
+
+.fiume { position: fixed; inset: 0 auto 0 0; width: 46vw; overflow: hidden; background: #9fb4b0; touch-action: pan-y; }
+.fiume img, .fiume canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fiume canvas { opacity: 0; transition: opacity .8s ease; }
+.fiume canvas.pronta { opacity: 1; }
+.fiume p { position: absolute; left: 1.5rem; bottom: 1.5rem; padding: .5rem .85rem; background: #fff; font-size: 1rem; line-height: 1.3; pointer-events: none; }
+.fiume.ferma p { display: none; }
+.fiume.ferma img { filter: saturate(.8) hue-rotate(-8deg); }
+
+.riva { margin-left: 46vw; padding: 0 var(--lato); }
+.testata { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; padding: 1.75rem 0; line-height: 1.35; }
+.testata a { text-decoration: none; }
+.testata nav a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.nome { font-weight: 600; }
+.testata nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .25rem 1.6rem; }
+
+.inizio { min-height: calc(100svh - 6.2rem); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 6rem; }
+.inizio h1 { font-size: clamp(2.8rem, 5.2vw, 5.3rem); line-height: 1; letter-spacing: -0.04em; }
+.inizio p { margin-top: 1.6rem; max-width: 29em; font-size: 1.2rem; }
+.bottone { margin-top: 1.8rem; padding: .95rem 1.6rem; background: var(--fiume); color: #fff; border-radius: 1.9rem 1.6rem 2.1rem 1.5rem; text-decoration: none; font-weight: 550; transition: background-color .2s ease, transform .16s var(--ease-out); }
+.bottone:hover { background: #094c4a; }
+.bottone:active { transform: scale(.98); }
+
+.brano { padding: clamp(3.5rem, 6.5vw, 6.5rem) 0; max-width: 44rem; }
+.brano h2 + p { margin-top: 1.5rem; }
+.ampio { font-size: clamp(1.45rem, 2vw, 1.85rem); line-height: 1.4; letter-spacing: -0.015em; font-weight: 350; text-wrap: pretty; }
+
+/* Le aree come sassi: forme e tinte diverse, accostate */
+.ciottoli { display: flex; flex-wrap: wrap; gap: .55rem; margin: 2.5rem 0 0 -.4rem; }
+.ciottoli li { display: grid; place-items: center; text-align: center; min-height: 6.6rem; flex: 1 1 auto; padding: 1.2rem 1.8rem; max-width: 100%; font-size: clamp(1.15rem, 1.4vw, 1.3rem); line-height: 1.22; font-weight: 500; text-wrap: balance; background: #d5dbd9; border-radius: 34% 42% 38% 44% / 62% 54% 66% 58%; }
+.ciottoli li:nth-child(1) { flex-basis: 13rem; }
+.ciottoli li:nth-child(2) { background: #ebe7dd; flex-basis: 19rem; border-radius: 30% 36% 34% 28% / 58% 68% 52% 64%; }
+.ciottoli li:nth-child(3) { background: #c9d3d1; flex-basis: 16rem; min-height: 7.6rem; border-radius: 40% 32% 42% 34% / 66% 56% 60% 64%; }
+.ciottoli li:nth-child(4) { background: #dcd6c8; flex-basis: 15rem; border-radius: 36% 44% 32% 40% / 56% 64% 58% 66%; }
+.ciottoli li:nth-child(5) { background: #b9c7c6; flex-basis: 8rem; border-radius: 46% 42% 48% 44% / 54% 60% 52% 58%; }
+.ciottoli li:nth-child(6) { background: #e6e9e5; flex-basis: 19rem; min-height: 7rem; border-radius: 30% 38% 28% 36% / 64% 54% 68% 56%; }
+.ciottoli li:nth-child(7) { background: #d3dedb; flex-basis: 22rem; border-radius: 28% 30% 34% 26% / 60% 66% 56% 62%; }
+
+.ritratto, .studio { background: linear-gradient(150deg, #eef1ee, #cfd9d6); display: flex; align-items: flex-end; padding: 1rem 1.2rem; }
+.ritratto { aspect-ratio: 5 / 6; max-width: 27rem; margin: 2rem 0 2.25rem; }
+.studio { aspect-ratio: 3 / 2; margin-top: 2.5rem; }
+.studi { margin-top: 2.5rem; display: grid; gap: 1.3rem; }
+.studi div { display: grid; grid-template-columns: 6.5rem 1fr; }
+.studi dt { font-weight: 600; }
+
+.citazione { margin: 0 calc(var(--lato) * -1); padding: clamp(4.5rem, 9vw, 9rem) var(--lato); background: var(--fiume); color: #fff; }
+.citazione p { font-size: clamp(2rem, 3.9vw, 3.8rem); line-height: 1.08; letter-spacing: -0.035em; font-weight: 300; text-wrap: balance; }
+.citazione footer { margin-top: 1.4rem; }
+
+.pratiche { margin-top: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 2.5rem; }
+.pratiche dt { font-weight: 600; }
+.manca { text-decoration: underline dashed 1px; text-underline-offset: .32em; }
+
+.recapiti { font-size: clamp(1.5rem, 2.3vw, 2.1rem); line-height: 1.5; letter-spacing: -0.02em; font-weight: 400; }
+.contatti address { font-style: normal; margin-top: 1.25rem; }
+
+.piede { margin: 0 calc(var(--lato) * -1); background: var(--inchiostro); color: #d8e2e0; padding: 2.25rem var(--lato) 3rem; font-size: 1rem; display: grid; gap: .45rem; line-height: 1.5; }
+
+@media (max-width: 860px) {
+  .fiume { position: sticky; top: 0; inset: auto; width: 100%; height: 50svh; }
+  .fiume p { left: var(--lato); bottom: 1.1rem; }
+  .riva { position: relative; margin-left: 0; background: #fff; }
+  .testata nav a:not(:last-child) { display: none; }
+  .testata { padding: 1.25rem 0; }
+  .inizio { min-height: 0; padding: 1.75rem 0 2.5rem; }
+  .inizio h1 { font-size: clamp(2.7rem, 11.6vw, 4.6rem); }
+  .ciottoli li { flex-grow: 0; flex-basis: auto !important; padding: 1.1rem 1.5rem; }
+  .ciottoli li:nth-child(even) { margin-left: auto; }
+}
+@media (max-width: 400px) { .studi div { grid-template-columns: 5.2rem 1fr; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .bottone { transition: none; } }

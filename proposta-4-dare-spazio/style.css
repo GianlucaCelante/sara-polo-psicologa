@@ -1,0 +1,123 @@
+/* Proposta 4, Dare spazio. Solo tipografia e due colori: le parole si aprono e lasciano posto. */
+@font-face {
+  font-family: "Mona Sans";
+  src: url("../assets/fonts/mona-sans.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+:root {
+  --cielo: #dce8fa;
+  --cobalto: #1a32b4;
+  --fondo: #0f1f78;
+  --velo: #aebdf2;
+  --lato: clamp(1.25rem, 3.4vw, 3.5rem);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--cobalto); font: 400 1.125rem/1.55 "Mona Sans", system-ui, sans-serif; overflow-x: clip; }
+h1, h2, p, dl, dd, ul, ol, blockquote { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h2 { font-weight: 600; font-size: clamp(2.2rem, 4.2vw, 4rem); line-height: 1; letter-spacing: -0.035em; }
+a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+::selection { background: var(--cobalto); color: #fff; }
+.contatti ::selection, .aree ::selection { background: #fff; color: var(--cobalto); }
+.salta { position: absolute; left: 1rem; top: -5rem; z-index: 9; background: var(--cobalto); color: #fff; padding: .75rem 1rem; }
+.salta:focus { top: 1rem; }
+
+.testata { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; justify-content: space-between; gap: 2rem; padding: 1.5rem var(--lato); font-weight: 500; }
+.testata a { text-decoration: none; }
+.testata a:hover { text-decoration: underline; text-decoration-thickness: 1.5px; }
+.testata nav { display: flex; gap: 2rem; }
+
+/* Apertura */
+.apertura {
+  --corpo: min(29vw, 36svh);
+  background: var(--cielo); min-height: max(100svh, 38rem); display: grid; grid-template-rows: auto 1fr auto;
+  padding: 4.5rem var(--lato) 0; overflow: hidden;
+}
+.apertura h1 { display: contents; }
+.apertura h1 span { font-size: var(--corpo); font-weight: 800; font-stretch: 125%; letter-spacing: -0.035em; line-height: .84; display: block; }
+.dare { grid-row: 1; margin-left: -0.05em; animation: sale 1.7s .15s var(--ease-in-out) both; }
+.spazio { grid-row: 3; justify-self: end; margin-right: -.01em; padding-bottom: .15em; margin-bottom: -.02em; animation: scende 1.7s .15s var(--ease-in-out) both; }
+.varco { grid-row: 2; align-self: center; width: min(100%, 31rem); margin: 1rem 0 1rem auto; animation: respira .9s 1.35s var(--ease-out) both; }
+.varco p { max-width: 29em; }
+.varco .seguito { font-size: clamp(1.7rem, 2.9vw, 2.7rem); line-height: 1.08; letter-spacing: -0.03em; font-weight: 500; margin-bottom: .9rem; }
+@keyframes sale { from { transform: translateY(calc(50svh - 4.5rem - var(--corpo) * .72)); font-stretch: 75%; } }
+@keyframes scende { from { transform: translateY(calc(-50svh + var(--corpo) * .9)); font-stretch: 75%; } }
+@keyframes respira { from { opacity: 0; } }
+.bottone { display: inline-block; margin-top: 1.3rem; padding: .95rem 1.5rem; background: var(--cobalto); color: #fff; font-weight: 600; text-decoration: none; transition: background-color .2s ease, transform .16s var(--ease-out); }
+.bottone:hover { background: var(--fondo); }
+.bottone:active { transform: scale(.98); }
+
+/* Parole */
+.parole { padding: clamp(5rem, 13vw, 13rem) var(--lato); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
+.parole p { grid-column: 2; font-size: clamp(1.6rem, 3.3vw, 3.1rem); line-height: 1.22; letter-spacing: -0.028em; font-weight: 400; text-wrap: pretty; max-width: 23em; }
+.parole p + p { margin-top: 1em; font-weight: 700; }
+
+/* Aree: la voce aperta si allarga, le altre si stringono */
+.aree { background: var(--cobalto); color: #fff; padding: clamp(4rem, 8vw, 8rem) var(--lato); }
+.aree-testa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 3rem; align-items: end; }
+.aree-testa p { max-width: 36em; }
+.aree ul { --riga: 6.1vw; display: flex; flex-direction: column; height: calc(var(--riga) * 10.6); margin-top: clamp(2.5rem, 6vw, 6rem); }
+.aree li {
+  flex: 1 1 0; display: flex; align-items: center; white-space: nowrap; font-size: var(--riga); line-height: 1; letter-spacing: -0.04em; color: var(--velo);
+  font-weight: 300; font-stretch: 75%; cursor: default;
+  transition: flex-grow .55s var(--ease-out), font-stretch .55s var(--ease-out), font-weight .55s var(--ease-out), color .25s ease;
+}
+.aree li.aperta { flex-grow: 2.3; font-stretch: calc(var(--largo) * 1%); font-weight: 650; color: #fff; }
+
+/* Chi sono */
+.chi { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.ritratto { background: var(--cielo); aspect-ratio: 1 / 1.12; display: flex; align-items: flex-end; padding: 1.25rem var(--lato); }
+.chi-testo { padding: clamp(3rem, 7vw, 7rem) var(--lato) 3rem clamp(1.25rem, 6vw, 7rem); align-self: end; }
+.chi-testo p { margin-top: 1.5rem; font-size: clamp(1.35rem, 2.2vw, 2rem); line-height: 1.32; letter-spacing: -0.02em; max-width: 24em; text-wrap: pretty; }
+.anni { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem clamp(1.5rem, 3vw, 3rem); padding: clamp(3.5rem, 6vw, 6rem) var(--lato) clamp(4rem, 9vw, 9rem); }
+.anni b { display: block; font-size: clamp(2.6rem, 6.4vw, 6.4rem); font-weight: 200; font-stretch: 75%; letter-spacing: -0.05em; line-height: 1; margin-bottom: 1rem; }
+.anni li:last-child b { font-weight: 800; }
+
+/* Citazione */
+.citazione { background: var(--cielo); padding: clamp(5rem, 13vw, 13rem) var(--lato); }
+.citazione p { font-size: clamp(2.4rem, 7.2vw, 7rem); font-weight: 200; font-stretch: 100%; line-height: 1; letter-spacing: -0.055em; max-width: 12em; text-wrap: balance; }
+.citazione footer { margin-top: 1.75rem; }
+
+/* Informazioni pratiche */
+.pratiche { padding: clamp(4rem, 9vw, 9rem) var(--lato); }
+.pratiche dl { margin-top: clamp(2.5rem, 5vw, 4.5rem); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 3vw, 3rem); }
+.pratiche dt { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.015em; }
+.manca { text-decoration: underline dashed 1px; text-underline-offset: .3em; }
+
+/* Contatti */
+.contatti { background: var(--cobalto); color: #fff; padding: clamp(3.5rem, 7vw, 7rem) var(--lato) clamp(3rem, 5vw, 5rem); overflow: hidden; }
+.contatti h2 { font-size: 17.6vw; font-weight: 800; font-stretch: 100%; letter-spacing: -0.06em; line-height: .9; margin-left: -0.05em; white-space: nowrap; }
+.recapiti { margin-top: clamp(3rem, 7vw, 7rem); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr); gap: 2.5rem clamp(1.5rem, 3vw, 3rem); align-items: end; }
+.grande { font-size: clamp(1.45rem, 2.5vw, 2.3rem); line-height: 1.45; letter-spacing: -0.025em; font-weight: 500; }
+.contatti address { font-style: normal; }
+.studio { background: #3049cb; aspect-ratio: 3 / 2; display: flex; align-items: flex-end; padding: 1rem 1.15rem; }
+
+.piede { background: var(--fondo); color: #dfe7ff; padding: 2.25rem var(--lato) 3rem; font-size: 1rem; display: grid; gap: .4rem; }
+
+@media (max-width: 860px) {
+  .testata nav a:not(:last-child) { display: none; }
+  .apertura { --corpo: min(25.5vw, 30svh); padding-top: 6.5rem; }
+  .varco { margin: 2rem 0; }
+  .parole { grid-template-columns: minmax(0, 1fr); }
+  .parole p { grid-column: 1; }
+  .aree-testa, .chi, .recapiti { grid-template-columns: minmax(0, 1fr); }
+  .aree ul { height: auto; gap: 1.15rem; }
+  .aree li { white-space: normal; display: block; font-size: 9vw; line-height: 1.04; font-stretch: 80%; font-weight: 500; transition: color .25s ease; }
+  .aree li.aperta { font-stretch: 80%; font-weight: 500; }
+  .chi-testo { padding: 3rem var(--lato) 1rem; }
+  .anni, .pratiche dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .anni { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .anni b { font-size: 3.6rem; margin-bottom: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
