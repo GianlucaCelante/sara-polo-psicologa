@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dott.ssa Sara Polo, psicologa a Camalò (TV)</title>
+<meta name="description" content="Sostegno psicologico individuale per adolescenti, giovani adulti e adulti. Studio in Via Mario Fiore 86, Camalò (TV).">
+<meta name="theme-color" content="#FFFDF9">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="salta" href="#percorso">Vai al contenuto</a>
+
+<header class="testata">
+  <a class="nome" href="#inizio">Dott.ssa Sara Polo</a>
+  <nav aria-label="Sezioni">
+    <a href="#percorso">Percorso</a>
+    <a href="#chi-sono">Chi sono</a>
+    <a href="#contatti">Contatti</a>
+  </nav>
+</header>
+
+<main>
+<!-- Due persone: rosa chi arriva, giallo chi ascolta. Sedute una di fronte all'altra; dove si incontrano nasce un colore nuovo. -->
+<div class="racconto" data-passo="0">
+  <div class="palco" aria-hidden="true">
+    <svg viewBox="0 0 600 600">
+      <g class="strato">
+        <circle class="risorsa" cx="300" cy="300" r="46"/>
+      </g>
+      <g class="strato"><g class="tu"><circle class="testa" cx="60" cy="-268" r="56"/><path d="M0 0V-200A200 200 0 0 1 200 0z"/></g></g>
+      <g class="strato"><g class="io"><circle class="testa" cx="-60" cy="-268" r="56"/><path d="M0 0V-200A200 200 0 0 0 -200 0z"/></g></g>
+      <path class="terra" d="M40 520H560"/>
+    </svg>
+  </div>
+  <div class="passi">
+    <section class="passo primo" id="inizio">
+      <h1>Ascolto e confronto</h1>
+      <p>Sostegno psicologico a Camalò (TV)</p>
+      <a class="bottone" href="tel:+393458598300">Chiama 345 859 8300</a>
+    </section>
+    <section class="passo"><h2>Fermarsi</h2><p>nei momenti di difficoltà e nei cambiamenti.</p></section>
+    <section class="passo"><h2>Dare spazio</h2><p>a ciò che si sta vivendo.</p></section>
+    <section class="passo"><h2>Trovare risorse</h2><p>per affrontarlo.</p></section>
+  </div>
+</div>
+
+<section class="aree" id="percorso">
+  <h2>Possiamo parlare di</h2>
+  <ul>
+    <li>ansia,</li> <li>emozioni,</li> <li>umore,</li> <li>relazioni,</li> <li>autostima,</li> <li>crescita personale,</li> <li>ADHD.</li>
+  </ul>
+  <p>Con adolescenti, giovani adulti e adulti.</p>
+</section>
+
+<section class="chi" id="chi-sono">
+  <div class="ritratto" role="img" aria-label="Spazio per il ritratto di Sara"><span>Ritratto di Sara<br>foto in arrivo</span></div>
+  <div class="chi-testo">
+    <h2>Chi sono</h2>
+    <p>Sono psicologa e mi sto specializzando in psicoterapia cognitivo comportamentale.</p>
+    <details>
+      <summary>Formazione</summary>
+      <dl>
+        <div><dt>Oggi</dt><dd>Specializzanda in psicoterapia cognitivo comportamentale (CBT), Studi Cognitivi, Mestre</dd></div>
+        <div><dt>2024</dt><dd>Iscrizione all’Ordine del Veneto, sezione A, n. 14418</dd></div>
+        <div><dt>2022</dt><dd>Laurea magistrale in Psicologia clinica dello sviluppo, Università degli Studi di Padova</dd></div>
+        <div><dt>2020</dt><dd>Laurea triennale in Scienze psicologiche dello sviluppo, della personalità e delle relazioni interpersonali, Università degli Studi di Padova</dd></div>
+      </dl>
+    </details>
+  </div>
+</section>
+
+<section class="contatti" id="contatti">
+  <h2 class="nascosto">Contatti</h2>
+  <p class="telefono"><a href="tel:+393458598300">345 859 8300</a></p>
+  <div class="altri">
+    <p><a href="mailto:polosara98@gmail.com">polosara98@gmail.com</a></p>
+    <p><a href="https://www.google.com/maps/search/?api=1&amp;query=Via+Mario+Fiore+86+31050+Camal%C3%B2+TV" target="_blank" rel="noopener">Via Mario Fiore 86, Camalò (TV)</a></p>
+    <p>Orari e costi <span class="manca">da confermare</span></p>
+  </div>
+</section>
+</main>
+
+<footer class="piede">
+  <p>Ordine degli Psicologi del Veneto, sez. A, n. 14418. P. IVA e informativa privacy <span class="manca">da inserire</span>.</p>
+  <p>Non è un servizio di emergenza: in caso di urgenza chiama il <a href="tel:112">112</a>. <a href="../">Torna alle proposte</a></p>
+</footer>
+
+<script>
+  (function () {
+    // Ogni passo del racconto cambia la distanza tra le due persone
+    var racconto = document.querySelector('.racconto'), passi = [].slice.call(document.querySelectorAll('.passo'));
+    var oss = new IntersectionObserver(function (voci) {
+      voci.forEach(function (v) { if (v.isIntersecting) racconto.dataset.passo = passi.indexOf(v.target); });
+    }, { rootMargin: matchMedia('(max-width: 860px)').matches ? '-86% 0px -13% 0px' : '-55% 0px -44% 0px' });
+    passi.forEach(function (p) { oss.observe(p); });
+  })();
+</script>
+</body>
+</html>

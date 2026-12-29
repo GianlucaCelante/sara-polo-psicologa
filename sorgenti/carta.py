@@ -12,7 +12,7 @@ def paper(h):
     tc=n.new('ShaderNodeTexCoord'); a=n.new('ShaderNodeTexNoise'); a.inputs['Scale'].default_value=95; a.inputs['Detail'].default_value=8; a.inputs['Roughness'].default_value=.7; l.new(tc.outputs['Object'],a.inputs['Vector'])
     bu=n.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.34; bu.inputs['Distance'].default_value=.006; l.new(a.outputs['Fac'],bu.inputs['Height']); l.new(bu.outputs['Normal'],b.inputs['Normal']); return m
 AR=W/H; hw,hh=(1.0,1/AR) if AR>=1 else (AR,1.0)
-COL=['#FDF9E6','#F6E59A','#C3D67E','#6DB285','#2B8587','#1F5A80','#1B3461']
+COL=['#FDF9E6','#F6E59A','#C3D67E','#6DB285','#2B8587','#1F5A80','#1B3461'] if fmt!='quadro' else ['#FBF8F0','#E6ECF0','#C3D3E1','#98B1CB','#6C8DB0','#486A92','#304B73']
 rnd=np.random.RandomState(11)
 ph=rnd.rand(8,2)*6.283
 def contour(k,n=420):
