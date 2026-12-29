@@ -24,27 +24,23 @@
 </header>
 
 <main>
-<!-- Due persone: rosa chi arriva, giallo chi ascolta. Sedute una di fronte all'altra; dove si incontrano nasce un colore nuovo. -->
-<div class="racconto" data-passo="0">
-  <div class="palco" aria-hidden="true">
-    <svg viewBox="0 0 600 600">
-      <g class="strato">
-        <circle class="risorsa" cx="300" cy="300" r="46"/>
-      </g>
-      <g class="strato"><g class="tu"><circle class="testa" cx="60" cy="-268" r="56"/><path d="M0 0V-200A200 200 0 0 1 200 0z"/></g></g>
-      <g class="strato"><g class="io"><circle class="testa" cx="-60" cy="-268" r="56"/><path d="M0 0V-200A200 200 0 0 0 -200 0z"/></g></g>
-      <path class="terra" d="M40 520H560"/>
-    </svg>
-  </div>
-  <div class="passi">
-    <section class="passo primo" id="inizio">
-      <h1>Ascolto e confronto</h1>
-      <p>Sostegno psicologico a Camalò (TV)</p>
-      <a class="bottone" href="tel:+393458598300">Chiama 345 859 8300</a>
-    </section>
-    <section class="passo"><h2>Fermarsi</h2><p>nei momenti di difficoltà e nei cambiamenti.</p></section>
-    <section class="passo"><h2>Dare spazio</h2><p>a ciò che si sta vivendo.</p></section>
-    <section class="passo"><h2>Trovare risorse</h2><p>per affrontarlo.</p></section>
+<div class="racconto" id="inizio">
+  <div class="scena">
+    <canvas aria-hidden="true"></canvas>
+    <div class="passi">
+      <div class="passo">
+        <h1><span class="nascosto">Dott.ssa Sara Polo, </span>Psicologa a Camalò (TV)</h1>
+        <!-- La citazione: sostituire il testo qui sotto e scrivere l'autore. La grandezza si adatta da sola. -->
+        <blockquote class="citazione">
+          <p>Ascolto e confronto</p>
+          <footer class="manca">citazione da scegliere</footer>
+        </blockquote>
+        <a class="bottone" href="tel:+393458598300">Chiama 345 859 8300</a>
+      </div>
+      <div class="passo"><h2>Fermarsi</h2><p>nei momenti di difficoltà e nei cambiamenti.</p></div>
+      <div class="passo"><h2>Dare spazio</h2><p>a ciò che si sta vivendo.</p></div>
+      <div class="passo"><h2>Trovare risorse</h2><p>per affrontarlo.</p></div>
+    </div>
   </div>
 </div>
 
@@ -89,15 +85,6 @@
   <p>Non è un servizio di emergenza: in caso di urgenza chiama il <a href="tel:112">112</a>. <a href="../">Torna alle proposte</a></p>
 </footer>
 
-<script>
-  (function () {
-    // Ogni passo del racconto cambia la distanza tra le due persone
-    var racconto = document.querySelector('.racconto'), passi = [].slice.call(document.querySelectorAll('.passo'));
-    var oss = new IntersectionObserver(function (voci) {
-      voci.forEach(function (v) { if (v.isIntersecting) racconto.dataset.passo = passi.indexOf(v.target); });
-    }, { rootMargin: matchMedia('(max-width: 860px)').matches ? '-86% 0px -13% 0px' : '-55% 0px -44% 0px' });
-    passi.forEach(function (p) { oss.observe(p); });
-  })();
-</script>
+<script src="scena.js"></script>
 </body>
 </html>

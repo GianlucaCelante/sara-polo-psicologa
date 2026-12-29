@@ -7,7 +7,7 @@ Si pubblica da `main` con GitHub Pages.
 index.html               pagina di scelta, da mostrare alla cliente
 proposta-a-la-soglia/    lo studio visto attraverso soglie colorate, che si attraversano scorrendo
 proposta-b-in-due/       due forme, due persone: la distanza tra loro racconta il percorso
-proposta-c-fogli/        quattro fogli di carta affiancati, se ne apre uno alla volta
+proposta-c-fogli/        la carta si apre scorrendo, poi i fogli scivolano uno sull'altro
 archivio/                pagina con le prime sei proposte
 proposta-1 ... 6         le prime sei, tenute come riferimento
 anteprime/               miniature per le pagine di scelta
@@ -15,7 +15,7 @@ assets/                  font auto-ospitati (licenza OFL) e favicon
 sorgenti/                script Blender e Python che generano le immagini
 ```
 
-Rami di salvataggio: `prime-tre-proposte`, `prime-sei-proposte`.
+Rami di salvataggio: `prime-tre-proposte`, `prime-sei-proposte`, `abc-prima-versione`.
 
 ## Immagini
 
@@ -28,7 +28,7 @@ Nel codice hanno la classe `manca`, `ritratto`, `foto` o `studio`:
 - ritratto di Sara e foto dello studio
 - orari e costi
 - partita IVA e informativa privacy
-- citazione: nelle proposte A, B e C non c'e', per tenere poco testo; quando arriva si puo' aggiungere come riga singola
+- citazione: e' la frase grande della home, nel blocco `.citazione`; la grandezza si adatta da sola alla lunghezza
 
 ## Prima di andare online con la versione scelta
 

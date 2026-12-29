@@ -10,95 +10,90 @@
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.className = 'js';</script>
 </head>
 <body>
-<main class="fogli">
+<main class="corsa">
+<!-- segnalibri del menu: dove fermarsi lungo lo scorrimento -->
+<i class="qui" id="inizio" style="--u:0"></i><i class="qui" id="percorso" style="--u:1.98"></i><i class="qui" id="chi-sono" style="--u:3.2"></i><i class="qui" id="contatti" style="--u:4.55"></i>
 
-<section class="foglio copertina aperto" id="inizio">
-  <h2 class="linguetta"><button type="button" aria-expanded="true" aria-controls="c0">Sara Polo</button></h2>
-  <div class="dentro" id="c0">
-    <img src="img/carta-blu.webp" alt="" width="1300" height="1300" fetchpriority="high">
-    <p class="nome">Dott.ssa Sara Polo<br>Psicologa a Camalò (TV)</p>
-    <div class="centro">
-      <h1>Ogni percorso è unico</h1>
+<div class="scena">
+
+  <section class="foglio uno" aria-labelledby="t1">
+    <a class="casa" href="#inizio">Sara Polo</a>
+    <h2 class="linguetta" id="t1"><a href="#percorso">Percorso</a></h2>
+    <div class="dentro">
+      <p class="guida">Un sostegno individuale per adolescenti, giovani adulti e adulti.</p>
+      <ul class="aree">
+        <li>Ansia</li>
+        <li>Emozioni</li>
+        <li>Umore</li>
+        <li>Relazioni</li>
+        <li>Autostima</li>
+        <li>Crescita personale</li>
+        <li>ADHD</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="copertina" aria-label="Presentazione">
+    <div class="strati" aria-hidden="true">
+      <img src="img/strato-1.webp" alt="" width="1500" height="1500">
+      <img src="img/strato-2.webp" alt="" width="1500" height="1500">
+      <img src="img/strato-3.webp" alt="" width="1500" height="1500">
+      <img src="img/strato-4.webp" alt="" width="1500" height="1500">
+      <img src="img/strato-5.webp" alt="" width="1500" height="1500">
+      <img src="img/strato-6.webp" alt="" width="1500" height="1500">
+    </div>
+    <div class="sopra">
+      <h1>Dott.ssa Sara Polo<br>Psicologa a Camalò (TV)</h1>
+      <!-- La citazione: sostituire il testo qui sotto e scrivere l'autore. La grandezza si adatta da sola. -->
+      <blockquote class="citazione">
+        <p>Ogni percorso è unico</p>
+        <footer class="manca">citazione da scegliere</footer>
+      </blockquote>
       <a class="bottone" href="tel:+393458598300">Chiama 345 859 8300</a>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="foglio uno" id="percorso">
-  <svg class="bordo v" viewBox="0 0 100 900" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0H35.1C32.5 18.8 19.0 75.0 19.8 112.5C20.5 150.0 37.4 187.5 39.8 225.0C42.2 262.5 34.6 300.0 34.3 337.5C34.1 375.0 32.9 412.5 38.3 450.0C43.6 487.5 58.9 525.0 66.4 562.5C73.9 600.0 80.8 637.5 83.1 675.0C85.4 712.5 87.1 750.0 80.2 787.5C73.3 825.0 48.1 881.2 41.7 900.0H100Z"/></svg><svg class="bordo o" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V63.3C11.1 63.9 44.4 64.1 66.7 66.9C88.9 69.7 111.1 86.6 133.3 80.0C155.6 73.5 177.8 37.2 200.0 27.7C222.2 18.3 244.4 21.1 266.7 23.3C288.9 25.6 311.1 37.9 333.3 41.3C355.6 44.7 388.9 43.4 400.0 43.8V100Z"/></svg>
-  <h2 class="linguetta"><button type="button" aria-expanded="false" aria-controls="c1">Percorso</button></h2>
-  <div class="dentro" id="c1">
-    <p class="guida">Un sostegno individuale per adolescenti, giovani adulti e adulti.</p>
-    <ul class="aree">
-      <li>Ansia</li>
-      <li>Emozioni</li>
-      <li>Umore</li>
-      <li>Relazioni</li>
-      <li>Autostima</li>
-      <li>Crescita personale</li>
-      <li>ADHD</li>
-    </ul>
-  </div>
-</section>
-
-<section class="foglio due" id="chi-sono">
-  <svg class="bordo v" viewBox="0 0 100 900" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0H25.4C31.9 18.8 58.1 75.0 64.3 112.5C70.5 150.0 62.0 187.5 62.5 225.0C63.0 262.5 66.3 300.0 67.4 337.5C68.4 375.0 68.1 412.5 68.8 450.0C69.6 487.5 75.4 525.0 71.8 562.5C68.1 600.0 57.0 637.5 47.0 675.0C37.1 712.5 15.4 750.0 12.1 787.5C8.7 825.0 24.4 881.2 26.9 900.0H100Z"/></svg><svg class="bordo o" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V50.2C11.1 55.2 44.4 76.8 66.7 80.4C88.9 84.0 111.1 77.4 133.3 71.9C155.6 66.3 177.8 52.1 200.0 47.2C222.2 42.4 244.4 46.8 266.7 42.8C288.9 38.8 311.1 26.2 333.3 23.2C355.6 20.3 388.9 24.7 400.0 25.0V100Z"/></svg>
-  <h2 class="linguetta"><button type="button" aria-expanded="false" aria-controls="c2">Chi sono</button></h2>
-  <div class="dentro" id="c2">
-    <div class="ritratto" role="img" aria-label="Spazio per il ritratto di Sara"><span>Ritratto di Sara<br>foto in arrivo</span></div>
-    <div>
-      <p class="guida">Sono psicologa e mi sto specializzando in psicoterapia cognitivo comportamentale.</p>
-      <details>
-        <summary>Formazione</summary>
-        <dl>
-          <div><dt>In corso</dt><dd>Specializzazione in psicoterapia cognitivo comportamentale (CBT), Studi Cognitivi, Mestre</dd></div>
-          <div><dt>2024</dt><dd>Iscrizione all’Ordine del Veneto, sezione A, n. 14418</dd></div>
-          <div><dt>2022</dt><dd>Laurea magistrale in Psicologia clinica dello sviluppo, Università degli Studi di Padova</dd></div>
-          <div><dt>2020</dt><dd>Laurea triennale in Scienze psicologiche dello sviluppo, della personalità e delle relazioni interpersonali, Università degli Studi di Padova</dd></div>
-        </dl>
-      </details>
+  <section class="foglio due" aria-labelledby="t2">
+    <svg class="bordo v" viewBox="0 0 100 900" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0H25.4C31.9 18.8 58.1 75.0 64.3 112.5C70.5 150.0 62.0 187.5 62.5 225.0C63.0 262.5 66.3 300.0 67.4 337.5C68.4 375.0 68.1 412.5 68.8 450.0C69.6 487.5 75.4 525.0 71.8 562.5C68.1 600.0 57.0 637.5 47.0 675.0C37.1 712.5 15.4 750.0 12.1 787.5C8.7 825.0 24.4 881.2 26.9 900.0H100Z"/></svg><svg class="bordo o" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V50.2C11.1 55.2 44.4 76.8 66.7 80.4C88.9 84.0 111.1 77.4 133.3 71.9C155.6 66.3 177.8 52.1 200.0 47.2C222.2 42.4 244.4 46.8 266.7 42.8C288.9 38.8 311.1 26.2 333.3 23.2C355.6 20.3 388.9 24.7 400.0 25.0V100Z"/></svg>
+    <h2 class="linguetta" id="t2"><a href="#chi-sono">Chi sono</a></h2>
+    <div class="dentro">
+      <div class="ritratto" role="img" aria-label="Spazio per il ritratto di Sara"><span>Ritratto di Sara<br>foto in arrivo</span></div>
+      <div>
+        <p class="guida">Sono psicologa e mi sto specializzando in psicoterapia cognitivo comportamentale.</p>
+        <details>
+          <summary>Formazione</summary>
+          <dl>
+            <div><dt>In corso</dt><dd>Specializzazione in psicoterapia cognitivo comportamentale (CBT), Studi Cognitivi, Mestre</dd></div>
+            <div><dt>2024</dt><dd>Iscrizione all’Ordine del Veneto, sezione A, n. 14418</dd></div>
+            <div><dt>2022</dt><dd>Laurea magistrale in Psicologia clinica dello sviluppo, Università degli Studi di Padova</dd></div>
+            <div><dt>2020</dt><dd>Laurea triennale in Scienze psicologiche dello sviluppo, della personalità e delle relazioni interpersonali, Università degli Studi di Padova</dd></div>
+          </dl>
+        </details>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="foglio tre" id="contatti">
-  <svg class="bordo v" viewBox="0 0 100 900" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0H32.2C33.2 18.8 38.2 75.0 38.0 112.5C37.8 150.0 32.1 187.5 31.0 225.0C29.9 262.5 31.5 300.0 31.3 337.5C31.2 375.0 24.8 412.5 30.1 450.0C35.5 487.5 53.9 525.0 63.6 562.5C73.3 600.0 87.5 637.5 88.4 675.0C89.2 712.5 74.1 750.0 68.8 787.5C63.5 825.0 58.5 881.2 56.5 900.0H100Z"/></svg><svg class="bordo o" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V76.2C11.1 67.2 44.4 30.1 66.7 22.6C88.9 15.1 111.1 28.9 133.3 31.2C155.6 33.6 177.8 34.8 200.0 36.8C222.2 38.9 244.4 37.0 266.7 43.5C288.9 49.9 311.1 69.5 333.3 75.6C355.6 81.7 388.9 79.3 400.0 80.1V100Z"/></svg>
-  <h2 class="linguetta"><button type="button" aria-expanded="false" aria-controls="c3">Contatti</button></h2>
-  <div class="dentro" id="c3">
-    <div>
-      <p class="recapiti"><a href="tel:+393458598300">345 859 8300</a><br><a href="mailto:polosara98@gmail.com">polosara98@gmail.com</a></p>
-      <p><a href="https://www.google.com/maps/search/?api=1&amp;query=Via+Mario+Fiore+86+31050+Camal%C3%B2+TV" target="_blank" rel="noopener">Via Mario Fiore 86, Camalò (TV)</a></p>
-      <p>Orari e costi <span class="manca">da confermare</span></p>
+  <section class="foglio tre" aria-labelledby="t3">
+    <svg class="bordo v" viewBox="0 0 100 900" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0H32.2C33.2 18.8 38.2 75.0 38.0 112.5C37.8 150.0 32.1 187.5 31.0 225.0C29.9 262.5 31.5 300.0 31.3 337.5C31.2 375.0 24.8 412.5 30.1 450.0C35.5 487.5 53.9 525.0 63.6 562.5C73.3 600.0 87.5 637.5 88.4 675.0C89.2 712.5 74.1 750.0 68.8 787.5C63.5 825.0 58.5 881.2 56.5 900.0H100Z"/></svg><svg class="bordo o" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V76.2C11.1 67.2 44.4 30.1 66.7 22.6C88.9 15.1 111.1 28.9 133.3 31.2C155.6 33.6 177.8 34.8 200.0 36.8C222.2 38.9 244.4 37.0 266.7 43.5C288.9 49.9 311.1 69.5 333.3 75.6C355.6 81.7 388.9 79.3 400.0 80.1V100Z"/></svg>
+    <h2 class="linguetta" id="t3"><a href="#contatti">Contatti</a></h2>
+    <div class="dentro">
+      <div>
+        <p class="recapiti"><a href="tel:+393458598300">345 859 8300</a><br><a href="mailto:polosara98@gmail.com">polosara98@gmail.com</a></p>
+        <p><a href="https://www.google.com/maps/search/?api=1&amp;query=Via+Mario+Fiore+86+31050+Camal%C3%B2+TV" target="_blank" rel="noopener">Via Mario Fiore 86, Camalò (TV)</a></p>
+        <p>Orari e costi <span class="manca">da confermare</span></p>
+      </div>
+      <div class="studio" role="img" aria-label="Spazio per la foto dello studio"><span>Lo studio<br>foto in arrivo</span></div>
+      <footer>
+        <p>Ordine degli Psicologi del Veneto, sez. A, n. 14418. P. IVA e informativa privacy <span class="manca">da inserire</span>.</p>
+        <p>Non è un servizio di emergenza: in caso di urgenza chiama il <a href="tel:112">112</a>. <a href="../">Torna alle proposte</a></p>
+      </footer>
     </div>
-    <div class="studio" role="img" aria-label="Spazio per la foto dello studio"><span>Lo studio<br>foto in arrivo</span></div>
-    <footer>
-      <p>Ordine degli Psicologi del Veneto, sez. A, n. 14418. P. IVA e informativa privacy <span class="manca">da inserire</span>.</p>
-      <p>Non è un servizio di emergenza: in caso di urgenza chiama il <a href="tel:112">112</a>. <a href="../">Torna alle proposte</a></p>
-    </footer>
-  </div>
-</section>
+  </section>
 
+</div>
 </main>
-
-<script>
-  (function () {
-    // Quattro fogli: se ne apre uno, gli altri si scostano e restano a portata di mano
-    var fogli = [].slice.call(document.querySelectorAll('.foglio'));
-    function apri(f, storia) {
-      fogli.forEach(function (x) {
-        var si = x === f; x.classList.toggle('aperto', si);
-        x.querySelector('.linguetta button').setAttribute('aria-expanded', si);
-        x.querySelector('.dentro').inert = !si;
-      });
-      if (storia) history.replaceState(null, '', '#' + f.id);
-    }
-    fogli.forEach(function (f) { f.addEventListener('click', function () { if (!f.classList.contains('aperto')) apri(f, true); }); });
-    function daIndirizzo() { apri(fogli.filter(function (f) { return '#' + f.id === location.hash; })[0] || fogli[0]); scrollTo(0, 0); }
-    addEventListener('hashchange', daIndirizzo); daIndirizzo();
-  })();
-</script>
+<script src="fogli.js"></script>
 </body>
 </html>

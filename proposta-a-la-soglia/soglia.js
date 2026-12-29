@@ -48,12 +48,14 @@
   misura(); addEventListener('resize', misura);
   if (!fermo) addEventListener('scroll', function () { leggi(); if (!giro) giro = requestAnimationFrame(passo); }, { passive: true });
 
-  // Le sette porte: una si apre e sotto compare la voce completa
-  var porte = [].slice.call(document.querySelectorAll('.porte button')), esteso = document.querySelector('.esteso');
-  porte.forEach(function (b) {
-    b.addEventListener('click', function () {
-      porte.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-      esteso.textContent = b.dataset.testo;
-    });
-  });
+  // La citazione puo' essere breve o lunga: la grandezza segue il numero di lettere
+  var cit = document.querySelector('.citazione'), n = cit.querySelector('p').textContent.trim().length;
+  cit.dataset.misura = n > 95 ? 'lunga' : n > 42 ? 'media' : 'breve';
+
+  // Gli archi dei servizi si illuminano quando arrivano sullo schermo
+  var servizi = document.querySelector('.servizi');
+  if (!fermo) {
+    servizi.classList.add('spenti');
+    new IntersectionObserver(function (v, o) { if (v[0].isIntersecting) { servizi.classList.remove('spenti'); o.disconnect(); } }, { threshold: 0.18 }).observe(servizi);
+  }
 })();
