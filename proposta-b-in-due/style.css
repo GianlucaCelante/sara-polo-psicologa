@@ -33,8 +33,10 @@ a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: .18
 .scena canvas { grid-column: 2; grid-row: 1; justify-self: center; width: min(100%, 104svh); aspect-ratio: 760 / 600; display: block; }
 .passi { grid-column: 1; grid-row: 1; position: relative; }
 .passo + .passo { margin-top: 3rem; }
+.racconto:not(.vivo) .scena > canvas { align-self: start; }
 .racconto.vivo { height: 460svh; }
 .vivo .scena { position: sticky; top: 0; height: 100svh; min-height: 0; overflow: hidden; }
+.passo canvas { display: block; width: min(100%, 26rem); aspect-ratio: 760 / 600; margin-bottom: 1rem; }
 .vivo .passi { display: grid; align-items: center; }
 .vivo .passo { grid-area: 1 / 1; margin: 0; will-change: transform, opacity; }
 .passo h1 { font-size: 1.25rem; font-weight: 500; line-height: 1.35; letter-spacing: 0; margin-bottom: 1.1rem; }
