@@ -24,7 +24,8 @@ h1 { font-size: clamp(2.3rem, 5vw, 4.2rem); max-width: 14em; text-wrap: balance;
 .apri { display: inline-block; margin-top: 1.2rem; padding: .7rem 1.15rem; border-radius: 3px; background: #1b2524; color: #fff; font-weight: 500; }
 @media (hover: hover) { .proposta:hover img { transform: scale(1.02); } .proposta:hover .apri { background: #1c474f; } }
 :focus-visible { outline: 3px solid #cb9a45; outline-offset: 5px; }
-.serve { margin-top: clamp(3.5rem, 8vw, 7rem); padding-top: 2.5rem; border-top: 1px solid #d5dcda; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); }
+.nota { margin-top: clamp(3rem, 7vw, 6rem); max-width: 34em; font-size: 1.2rem; text-wrap: pretty; }
+.serve { margin-top: clamp(2.5rem, 5vw, 4.5rem); padding-top: 2.5rem; border-top: 1px solid #d5dcda; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); }
 .serve h2 { font-size: clamp(1.6rem, 2.4vw, 2.1rem); }
 .serve ul { padding-left: 1.1em; columns: 2; column-gap: 3rem; }
 .serve li { padding: .2rem 0; break-inside: avoid; }
@@ -50,6 +51,8 @@ h1 { font-size: clamp(2.3rem, 5vw, 4.2rem); max-width: 14em; text-wrap: balance;
       <div><h2>C. Fogli</h2><p>Scorrendo la carta si apre strato dopo strato, poi i fogli scivolano uno sull’altro. Le linguette fanno da menu.</p><span class="apri">Apri Fogli</span></div>
     </a></li>
   </ul>
+
+  <p class="nota">Per dirmi cosa ne pensi: in fondo a ogni proposta c’è «Lascia una nota». Tocchi il punto che vuoi commentare e scrivi.</p>
 
   <section class="serve">
     <h2>Per completare il sito servono</h2>
