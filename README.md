@@ -40,3 +40,22 @@ Nel codice hanno la classe `manca`, `ritratto`, `foto` o `studio`:
 ## Prova in locale
 
     npx serve .
+
+## Sito e note in un container
+
+Un solo container serve le tre proposte e conserva le note lasciate con «Lascia una nota».
+
+```sh
+git clone https://github.com/GianlucaCelante/sara-polo-psicologa.git
+cd sara-polo-psicologa
+docker compose up -d --build
+```
+
+Il sito risponde sulla porta 8080. Per usarne un'altra: `PORTA_ESTERNA=80 docker compose up -d --build`.
+
+- **Leggere le note:** aprire una proposta aggiungendo `#note` all'indirizzo, per esempio `/proposta-b-in-due/#note`.
+- **Copia di sicurezza:** `docker compose exec -T sito node -e "process.stdout.write(require('fs').readFileSync('/dati/note.json'))" > note.json`
+- **Aggiornare:** `git pull && docker compose up -d --build`. Le note stanno nel volume `sara-polo-note` e non si perdono (si cancellano solo con `docker compose down -v`).
+- **Pagine su GitHub e note sul server:** scrivere l'indirizzo https del server in `SERVER`, all'inizio di `assets/note.js`.
+
+Chi conosce l'indirizzo può leggere e scrivere note: non c'è un accesso con password.

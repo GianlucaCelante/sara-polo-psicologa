@@ -1,0 +1,19 @@
+# docker compose up -d --build
+# Il sito risponde sulla porta 8080 (per cambiarla: PORTA_ESTERNA=80 docker compose up -d --build).
+services:
+  sito:
+    build: .
+    image: sara-polo-sito
+    restart: unless-stopped
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "${PORTA_ESTERNA:-8080}:8080"
+    environment:
+      # Serve solo se le pagine restano su GitHub e le note vanno su questo server
+      ORIGINI: "https://gianlucacelante.github.io"
+    volumes:
+      - note:/dati
+volumes:
+  note:
+    name: sara-polo-note

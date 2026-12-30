@@ -1,16 +1,43 @@
 /* Note sulle proposte: un tastino in fondo alla pagina attiva la modalita', poi si tocca il punto da commentare.
-   Le note restano nel browser di chi le scrive finche' non le invia (WhatsApp, email o copia).
-   Il messaggio contiene un link che riapre la pagina con le note al loro posto.
+   Con il server (cartella server, Dockerfile) le note si salvano li' e le vede chiunque apra il sito.
+   Senza server restano nel browser e si inviano con WhatsApp, email o copia: il messaggio ha un link che le mostra al loro posto.
    Serve solo per la demo: per toglierlo basta eliminare questo file e la riga <script> nelle tre pagine. */
 (function () {
+  var SERVER = '';                                                                  // indirizzo del server, solo se le pagine stanno da un'altra parte (es. 'https://note.esempio.it')
   var NOME = document.currentScript.dataset.nome, QUI = location.pathname.replace(/index\.html$/, ''), BASE = QUI.replace(/[^\/]+\/$/, '');
   var CHIAVE = 'note-proposte:' + BASE, ACCESO = 'note-accese:' + BASE, memoria = {};
   var attiva = false, lettura = false, note = [], aperta = null, ospite, radice, segni, giro = 0;
 
+  var PAGINA = QUI.slice(BASE.length, -1), API = SERVER ? SERVER.replace(/\/$/, '') + '/api/note' : /\.github\.io$/.test(location.hostname) ? '' : BASE + 'api/note';
+  var archivio = false, salvate = [], avviso = '';                                  // archivio: c'e' un server. salvate: tutte le note che conserva
+
+  function chiama(metodo, via, dati) {
+    return fetch(API + via, { method: metodo, cache: 'no-store', headers: dati ? { 'Content-Type': 'application/json' } : {}, body: dati && JSON.stringify(dati), signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined })
+      .then(function (r) { if (r.ok) return r.json(); var e = new Error('stato ' + r.status); e.stato = r.status; throw e; });
+  }
+  function spedisci(n, pagina, nome) { return chiama('POST', '', { pagina: pagina, nome: nome, e: n.e, x: n.x, y: n.y, q: n.q, su: n.su, t: n.t }).then(function (v) { salvate.push(v); return v; }); }
+  /* legge le note dal server e ci porta quelle rimaste in sospeso nel browser */
+  function carica() {
+    if (!API) return Promise.resolve();
+    return chiama('GET', '').then(function (v) { if (!v || !Array.isArray(v.note)) throw new SyntaxError(); archivio = true; salvate = v.note; return svuota(); })
+      .catch(function (e) { archivio = archivio || !!SERVER || e.stato >= 500 || (!e.stato && !(e instanceof SyntaxError)); })
+      .then(unisci);
+  }
+  function svuota() {
+    var t = leggiTutte(), fila = Promise.resolve();
+    Object.keys(t).forEach(function (p) { t[p].note.slice().forEach(function (n) {
+      fila = fila.then(function () { return spedisci(n, p.slice(BASE.length, -1), t[p].nome); }).then(function () { t[p].note.splice(t[p].note.indexOf(n), 1); if (!t[p].note.length) delete t[p]; conserva(t); });
+    }); });
+    return fila.catch(function () { /* restano in sospeso, si riprova dopo */ });
+  }
+  function unisci() { var s = (leggiTutte()[QUI] || {}).note || []; note = archivio ? salvate.filter(function (n) { return n.pagina === PAGINA; }).concat(s) : s; }
+  function sospese() { var t = leggiTutte(), n = 0; for (var k in t) n += t[k].note.length; return archivio ? n : 0; }
+  function conserva(t) { memoria = t; try { localStorage.setItem(CHIAVE, JSON.stringify(t)); } catch (e) { /* navigazione privata: restano finche' la pagina e' aperta */ } }
+
   function leggiTutte() { try { return JSON.parse(localStorage.getItem(CHIAVE)) || {}; } catch (e) { return memoria; } }
   function salva() {
-    var t = leggiTutte(); if (note.length) t[QUI] = { nome: NOME, note: note }; else delete t[QUI];
-    memoria = t; try { localStorage.setItem(CHIAVE, JSON.stringify(t)); } catch (e) { /* navigazione privata: restano finche' la pagina e' aperta */ }
+    var t = leggiTutte(), v = note.filter(function (n) { return !n.id; }); if (v.length) t[QUI] = { nome: NOME, note: v.map(function (n) { return { e: n.e, x: n.x, y: n.y, q: n.q, su: n.su, t: n.t }; }) }; else delete t[QUI];
+    conserva(t);
   }
   function ricorda(si) { try { si ? sessionStorage.setItem(ACCESO, '1') : sessionStorage.removeItem(ACCESO); } catch (e) { /* niente */ } }
   function ricordato() { try { return sessionStorage.getItem(ACCESO) === '1'; } catch (e) { return false; } }
@@ -59,7 +86,7 @@
     + 'textarea{display:block;width:100%;margin:12px 0;padding:10px 12px;min-height:6.2em;border:1px solid #87938f;border-radius:9px;background:#fff;resize:vertical;font-size:1rem}'
     + '.riga{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.riga .fine{margin-left:auto}'
     + '.elenco{list-style:none;margin:12px 0 16px;padding:0}.elenco li{padding:10px 0;border-top:1px solid #d5dcda}.elenco .pagina{font-weight:650;border:0;padding:12px 0 6px}.elenco .riga{margin-top:2px;margin-left:-8px}.elenco p+p{margin-top:2px}'
-    + '.testo{white-space:pre-wrap}.esito{margin-top:10px!important;font-size:.9375rem;color:#4c5a58}';
+    + 'button:disabled{opacity:.55;cursor:default}.testo{white-space:pre-wrap}.esito{margin-top:10px!important;font-size:.9375rem;color:#4c5a58}';
   function crea(tag, classe, testo, su) { var e = document.createElement(tag); if (classe) e.className = classe; if (testo != null) e.textContent = testo; if (tag === 'button') e.type = 'button'; if (su) e.addEventListener('click', su); return e; }
   function metti(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
   function quante(n) { return n === 1 ? '1 nota' : n + ' note'; }
@@ -87,18 +114,33 @@
   function faiBarra() {
     barra.textContent = ''; barra.hidden = !foglio.hidden; var tot = lettura ? note.length : conta();
     if (lettura) return metti(barra, crea('p', '', quante(tot)), crea('button', 't', 'Leggi', function () { leggi(0); }), crea('button', 't v', 'Chiudi', spegni));
-    metti(barra, crea('p', '', 'Tocca il punto da commentare'), tot ? crea('button', 't', 'Invia (' + tot + ')', rivedi) : null, crea('button', 't v', 'Esci', spegni));
+    var via = sospese(), p = crea('p', '', avviso || (via ? quante(via) + (via === 1 ? ' non ancora salvata' : ' non ancora salvate') : 'Tocca il punto da commentare')); p.setAttribute('role', 'status');
+    metti(barra, p, tot ? crea('button', 't', (archivio ? 'Note (' : 'Invia (') + tot + ')', rivedi) : null, crea('button', 't v', 'Esci', spegni));
   }
-  function conta() { var t = leggiTutte(), n = 0; for (var k in t) if (k !== QUI) n += t[k].note.length; return n + note.length; }
+  function conta() { var t = leggiTutte(), n = 0; for (var k in t) if (k !== QUI) n += t[k].note.length; if (archivio) salvate.forEach(function (s) { if (s.pagina !== PAGINA) n++; }); return n + note.length; }
   function chiudi() { aperta = null; foglio.hidden = true; foglio.textContent = ''; disegnaSegni(); faiBarra(); }
   function apri(etichetta) { foglio.textContent = ''; foglio.hidden = false; foglio.scrollTop = 0; foglio.setAttribute('aria-label', etichetta); faiBarra(); }
 
   function scrivi(n, nuova) {
     aperta = n; disegnaSegni(); apri('Scrivi una nota'); var area = crea('textarea'); area.value = n.t || ''; area.placeholder = 'Cosa ti piace o cosa cambieresti?'; area.setAttribute('aria-label', 'La tua nota');
-    var ok = function () { var t = area.value.trim(); if (!t) return area.focus(); n.t = t; if (nuova) note.push(n); salva(); chiudi(); };
+    var esito = crea('p', 'esito'), occupato = false; esito.setAttribute('role', 'status');
+    var attendi = function (si) { occupato = si; [].forEach.call(foglio.querySelectorAll('button'), function (b) { b.disabled = si; }); esito.textContent = si ? 'Salvo…' : ''; };
+    var fatto = function (testo) { avviso = testo; clearTimeout(fatto.t); fatto.t = setTimeout(function () { avviso = ''; if (attiva && foglio.hidden) faiBarra(); }, 2600); if (aperta === n) chiudi(); };
+    var male = function (e) { attendi(false); esito.textContent = e.stato === 404 ? 'Questa nota è già stata eliminata.' : 'Non riesco a salvare. Controlla la connessione e riprova.'; };
+    var ok = function () {
+      var t = area.value.trim(); if (occupato) return; if (!t) return area.focus();
+      if (!archivio || (!nuova && !n.id)) { n.t = t; if (nuova) note.push(n); salva(); return chiudi(); }
+      attendi(true);
+      if (nuova) { n.t = t; spedisci(n, PAGINA, NOME).then(function (v) { note.push(v); fatto('Nota salvata'); }, function () { note.push(n); salva(); fatto(''); }); }   // se il server non risponde la nota resta qui, in sospeso
+      else chiama('PUT', '/' + n.id, { t: t }).then(function () { n.t = t; fatto('Nota salvata'); }, male);
+    };
+    var via = function () {
+      if (occupato) return; var togli = function () { note.splice(note.indexOf(n), 1); salvate = salvate.filter(function (s) { return s !== n; }); salva(); };
+      if (!n.id) { togli(); return chiudi(); } attendi(true); chiama('DELETE', '/' + n.id).then(function () { togli(); fatto('Nota eliminata'); }, function (e) { if (e.stato === 404) { togli(); fatto('Nota eliminata'); } else male(e); });
+    };
     area.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) ok(); });
     metti(foglio, crea('h2', '', nuova ? 'Nuova nota' : 'Nota ' + (note.indexOf(n) + 1)), crea('p', 'su-cosa', 'Su: ' + n.su), area,
-      metti(crea('div', 'riga'), crea('button', 't s', 'Salva', ok), crea('button', 't v', 'Annulla', chiudi), nuova ? null : crea('button', 't n fine', 'Elimina', function () { note.splice(note.indexOf(n), 1); salva(); chiudi(); })));
+      metti(crea('div', 'riga'), crea('button', 't s', 'Salva', ok), crea('button', 't v', 'Annulla', chiudi), nuova ? null : crea('button', 't n fine', 'Elimina', via)), esito);
     area.focus({ preventScroll: true });
   }
   function leggi(i) {
@@ -128,7 +170,27 @@
       }).join('\n\n');
     });
   }
+  /* con il server: l'elenco di tutte le note, ognuna porta al suo posto */
+  function elenco() {
+    var via = sospese(), tutte = leggiTutte(), lista = crea('ul', 'elenco'), gruppi = {}; apri('Tutte le note');
+    salvate.forEach(function (n) { (gruppi[n.pagina] = gruppi[n.pagina] || { nome: n.nome, note: [] }).note.push(n); });
+    for (var k in tutte) { var g = k.slice(BASE.length, -1); gruppi[g] = gruppi[g] || { nome: tutte[k].nome, note: [] }; gruppi[g].note = gruppi[g].note.concat(g === PAGINA ? note.filter(function (n) { return !n.id; }) : tutte[k].note); }
+    Object.keys(gruppi).sort().forEach(function (p) {
+      metti(lista, crea('li', 'pagina', gruppi[p].nome)); gruppi[p].note.forEach(function (n) {
+        var apre = null; if (p === PAGINA) apre = crea('button', 't n', 'Vai', function () { vai(n); scrivi(n, false); }); else if (n.id) { apre = crea('a', 't n', 'Vai'); apre.href = BASE + p + '/#nota=' + n.id; }
+        metti(lista, metti(crea('li'), crea('p', 'su-cosa', n.su + (n.id ? '' : ' (non ancora salvata)')), crea('p', 'testo', n.t), apre && metti(crea('div', 'riga'), apre)));
+      });
+    });
+    var tot = conta(), riga = crea('div', 'riga'), esito = crea('p', 'esito'); esito.setAttribute('role', 'status');
+    metti(foglio, crea('h2', '', tot ? (tot === 1 ? '1 nota' : tot + ' note') : 'Ancora nessuna nota'), lista, riga, esito);
+    if (via) {
+      var wa = crea('a', 't v', 'Invia con WhatsApp'); wa.target = '_blank'; wa.rel = 'noopener'; messaggio(tutte).then(function (m) { wa.href = 'https://wa.me/?text=' + encodeURIComponent(m); });
+      metti(riga, crea('button', 't s', 'Riprova a salvare', function () { esito.textContent = 'Salvo…'; carica().then(function () { disegnaSegni(); elenco(); if (sospese()) foglio.querySelector('.esito').textContent = 'Il server non risponde. Le note restano su questo dispositivo.'; }); }), wa);
+    }
+    metti(riga, crea('button', 't v', 'Chiudi', chiudi)); foglio.querySelector('a, button').focus({ preventScroll: true });
+  }
   function rivedi() {
+    if (archivio) return elenco();
     salva(); var tutte = leggiTutte(), lista = crea('ul', 'elenco'), piu = Object.keys(tutte).length > 1; apri('Rivedi e invia le note');
     Object.keys(tutte).sort().forEach(function (p) {
       if (piu) metti(lista, crea('li', 'pagina', tutte[p].nome));
@@ -159,18 +221,22 @@
     if (attiva) return; attiva = true; monta(); ospite.hidden = false; ospite.style.display = ''; document.documentElement.classList.toggle('con-note', !lettura); disegnaSegni(); faiBarra(); segui();
     addEventListener('click', tocco, true); addEventListener('keydown', tasto); if (!lettura) ricorda(true);
   }
+  function entra() { return carica().then(function () { if (attiva) { disegnaSegni(); faiBarra(); } else accendi(); }); }
   function spegni() {
     attiva = false; cancelAnimationFrame(giro); chiudi(); ospite.style.display = 'none'; document.documentElement.classList.remove('con-note'); removeEventListener('click', tocco, true); removeEventListener('keydown', tasto); ricorda(false);
-    if (lettura) { lettura = false; history.replaceState(null, '', QUI); note = (leggiTutte()[QUI] || {}).note || []; }
+    if (lettura) { lettura = false; history.replaceState(null, '', QUI); unisci(); }
   }
 
   note = ((leggiTutte()[QUI] || {}).note || []);
   var torna = [].slice.call(document.querySelectorAll('footer a[href="../"]')).pop();
-  if (torna) { var tastino = crea('button', '', 'Lascia una nota', accendi); tastino.style.cssText = 'all:unset;box-sizing:border-box;cursor:pointer;margin:-10px -10px -10px calc(1.4em - 10px);padding:10px;text-decoration:underline;text-underline-offset:inherit;text-decoration-thickness:inherit'; tastino.addEventListener('focus', function () { if (tastino.matches(':focus-visible')) tastino.style.outline = '3px solid currentColor'; }); tastino.addEventListener('blur', function () { tastino.style.outline = ''; }); torna.after(tastino); }
+  if (torna) { var tastino = crea('button', '', 'Lascia una nota', entra); tastino.style.cssText = 'all:unset;box-sizing:border-box;cursor:pointer;margin:-10px -10px -10px calc(1.4em - 10px);padding:10px;text-decoration:underline;text-underline-offset:inherit;text-decoration-thickness:inherit'; tastino.addEventListener('focus', function () { if (tastino.matches(':focus-visible')) tastino.style.outline = '3px solid currentColor'; }); tastino.addEventListener('blur', function () { tastino.style.outline = ''; }); torna.after(tastino); }
   function daLink() {
-    var m = /^#note=([zp][\w-]+)$/.exec(location.hash); if (!m) return false;
+    var m = /^#note=([zp][\w-]+)$/.exec(location.hash); if (!m) {
+      var u = /^#nota=([0-9a-f-]{36})$/.exec(location.hash); if (!u && location.hash !== '#note') return false;
+      entra().then(function () { var n = u && note.filter(function (v) { return v.id === u[1]; })[0]; history.replaceState(null, '', QUI); setTimeout(function () { if (n) { vai(n); scrivi(n, false); } else if (archivio || conta()) rivedi(); }, u ? 700 : 0); }); return true;
+    }
     spacchetta(m[1]).then(function (v) { if (attiva) spegni(); lettura = true; note = v; accendi(); setTimeout(function () { leggi(0); }, 700); }).catch(function () { /* link incompleto: si vede la pagina normale */ });
     return true;
   }
-  addEventListener('hashchange', daLink); if (!daLink() && ricordato()) accendi();
+  addEventListener('hashchange', daLink); if (!daLink()) { if (ricordato()) entra(); else if (API && Object.keys(leggiTutte()).length) carica(); }
 })();
