@@ -7,14 +7,26 @@ cd "$(dirname "$0")"
 git pull --quiet --rebase --autostash
 docker compose --profile demo up -d --build
 
-echo "Aspetto l'indirizzo del tunnel..."
-DA=$(docker inspect -f "{{.State.StartedAt}}" "$(docker compose --profile demo ps -q tunnel)")   # solo da quando e' partito: prima valeva un altro indirizzo
-URL=""; n=0
-while [ -z "$URL" ] && [ $n -lt 45 ]; do
-  sleep 2; n=$((n + 1))
-  URL=$(docker compose logs --no-log-prefix --since "$DA" tunnel 2>/dev/null | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' | grep -v '//api\.' | tail -n 1) || true
+# L'indirizzo si prova davvero, da fuori. curl chiede il nome a un DNS pubblico: quello del computer puo' ricordarsi per un po' che "non esiste"
+risponde() { curl -s -m 10 --doh-url https://1.1.1.1/dns-query "$1/api/note" | grep -q '^{"note":'; }
+URL=""; GIRO=1
+while [ -z "$URL" ] && [ $GIRO -le 3 ]; do
+  if [ $GIRO -gt 1 ]; then echo "L'indirizzo non risponde, ne chiedo uno nuovo ($GIRO di 3)..."; docker compose --profile demo up -d --force-recreate --no-deps tunnel; fi
+  echo "Aspetto che il tunnel risponda da fuori..."
+  DA=$(docker inspect -f "{{.State.StartedAt}}" "$(docker compose --profile demo ps -a -q tunnel)")   # solo da quando e' partito: prima valeva un altro indirizzo
+  n=0
+  while [ -z "$URL" ] && [ $n -lt 20 ]; do
+    sleep 3; n=$((n + 1))
+    NOME=$(docker compose --profile demo logs --no-log-prefix --since "$DA" tunnel 2>/dev/null | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' | grep -v '//api\.' | tail -n 1) || true
+    if [ -n "$NOME" ] && risponde "$NOME"; then URL=$NOME; fi
+  done
+  GIRO=$((GIRO + 1))
 done
-if [ -z "$URL" ]; then echo "Il tunnel non ha dato un indirizzo. Guarda: docker compose logs tunnel"; exit 1; fi
+if [ -z "$URL" ]; then
+  echo "Il tunnel non si collega. Queste sono le sue ultime righe:"
+  docker compose --profile demo ps -a; docker compose --profile demo logs --no-log-prefix --tail 25 tunnel
+  echo "Il sito su GitHub non e' stato toccato."; exit 1
+fi
 
 printf '{ "server": "%s" }\n' "$URL" > assets/server.json
 git diff --quiet -- assets/server.json || git commit --quiet -m "Indirizzo del server delle note" -- assets/server.json

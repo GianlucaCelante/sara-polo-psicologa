@@ -10,16 +10,33 @@ Controlla 'aggiornamento da GitHub (git pull).'
 docker compose --profile demo up -d --build
 Controlla 'avvio dei container.'
 
-Write-Host "Aspetto l'indirizzo del tunnel..."
-$id = docker compose --profile demo ps -q tunnel
-$da = docker inspect -f '{{.State.StartedAt}}' $id          # solo da quando e' partito: prima valeva un altro indirizzo
+# L'indirizzo si prova davvero, da fuori. curl chiede il nome a un DNS pubblico: quello del computer puo' ricordarsi per un po' che "non esiste"
+$curl = (Get-Command curl.exe, curl -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+function Risponde($u) { ((& $curl -s -m 10 --doh-url https://1.1.1.1/dns-query "$u/api/note") -join '') -like '{"note":*' }
 $url = $null
-for ($n = 0; $n -lt 45 -and -not $url; $n++) {
-  Start-Sleep -Seconds 2
-  $righe = docker compose logs --no-log-prefix --since $da tunnel | Out-String
-  $url = [regex]::Matches($righe, 'https://[a-z0-9-]+\.trycloudflare\.com') | ForEach-Object { $_.Value } | Where-Object { $_ -notlike 'https://api.*' } | Select-Object -Last 1
+for ($giro = 1; $giro -le 3 -and -not $url; $giro++) {
+  if ($giro -gt 1) {
+    Write-Host "L'indirizzo non risponde, ne chiedo uno nuovo ($giro di 3)..." -ForegroundColor Yellow
+    docker compose --profile demo up -d --force-recreate --no-deps tunnel
+    Controlla 'riavvio del tunnel.'
+  }
+  Write-Host "Aspetto che il tunnel risponda da fuori..."
+  $id = docker compose --profile demo ps -a -q tunnel
+  $da = docker inspect -f '{{.State.StartedAt}}' $id        # solo da quando e' partito: prima valeva un altro indirizzo
+  for ($n = 0; $n -lt 20 -and -not $url; $n++) {
+    Start-Sleep -Seconds 3
+    $righe = docker compose --profile demo logs --no-log-prefix --since $da tunnel | Out-String
+    $nome = [regex]::Matches($righe, 'https://[a-z0-9-]+\.trycloudflare\.com') | ForEach-Object { $_.Value } | Where-Object { $_ -notlike 'https://api.*' } | Select-Object -Last 1
+    if ($nome -and (Risponde $nome)) { $url = $nome }
+  }
 }
-if (-not $url) { Write-Host "Il tunnel non ha dato un indirizzo. Guarda: docker compose logs tunnel" -ForegroundColor Red; exit 1 }
+if (-not $url) {
+  Write-Host "`nIl tunnel non si collega. Queste sono le sue ultime righe:" -ForegroundColor Red
+  docker compose --profile demo ps -a
+  docker compose --profile demo logs --no-log-prefix --tail 25 tunnel
+  Write-Host "Il sito su GitHub non e' stato toccato." -ForegroundColor Red
+  exit 1
+}
 
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'assets/server.json'), "{ `"server`": `"$url`" }`n")
 git -c core.safecrlf=false diff --quiet -- assets/server.json
