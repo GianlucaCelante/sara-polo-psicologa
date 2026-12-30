@@ -48,14 +48,18 @@ Un solo container serve le tre proposte e conserva le note lasciate con «Lascia
 ```sh
 git clone https://github.com/GianlucaCelante/sara-polo-psicologa.git
 cd sara-polo-psicologa
-docker compose up -d --build
+docker compose --profile demo up -d --build
+docker compose logs tunnel
 ```
 
-Il sito risponde sulla porta 8080. Per usarne un'altra: `PORTA_ESTERNA=80 docker compose up -d --build`.
+Nel secondo comando compare un indirizzo https che finisce con `trycloudflare.com`: è quello da mandare. Vale finché il computer è acceso e i container girano; se il tunnel riparte, l'indirizzo cambia. Su questo computer il sito è anche su http://localhost:8080.
+
+- **Spegnere tutto:** `docker compose --profile demo stop`. Le note restano.
+- **Su un server:** `PORTA_ESTERNA=0.0.0.0:8080 docker compose up -d --build`, dietro un indirizzo https.
 
 - **Leggere le note:** aprire una proposta aggiungendo `#note` all'indirizzo, per esempio `/proposta-b-in-due/#note`.
 - **Copia di sicurezza:** `docker compose exec -T sito node -e "process.stdout.write(require('fs').readFileSync('/dati/note.json'))" > note.json`
-- **Aggiornare:** `git pull && docker compose up -d --build`. Le note stanno nel volume `sara-polo-note` e non si perdono (si cancellano solo con `docker compose down -v`).
+- **Aggiornare:** `git pull && docker compose up -d --build`. Il tunnel non si ferma e l'indirizzo resta lo stesso. Le note stanno nel volume `sara-polo-note` e non si perdono (si cancellano solo con `docker compose down -v`).
 - **Pagine su GitHub e note sul server:** scrivere l'indirizzo https del server in `SERVER`, all'inizio di `assets/note.js`.
 
 Chi conosce l'indirizzo può leggere e scrivere note: non c'è un accesso con password.

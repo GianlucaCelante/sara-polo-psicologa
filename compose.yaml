@@ -1,5 +1,8 @@
-# docker compose up -d --build
-# Il sito risponde sulla porta 8080 (per cambiarla: PORTA_ESTERNA=80 docker compose up -d --build).
+# Demo dal proprio computer, con un indirizzo https temporaneo da mandare:
+#   docker compose --profile demo up -d --build
+#   docker compose logs tunnel          (l'indirizzo e' quello che finisce con trycloudflare.com)
+# Solo in locale: docker compose up -d --build, poi http://localhost:8080
+# Su un server, per rispondere anche da fuori: PORTA_ESTERNA=0.0.0.0:8080 docker compose up -d --build
 services:
   sito:
     build: .
@@ -8,12 +11,20 @@ services:
     read_only: true
     security_opt: ["no-new-privileges:true"]
     ports:
-      - "${PORTA_ESTERNA:-8080}:8080"
+      - "${PORTA_ESTERNA:-127.0.0.1:8080}:8080"
     environment:
       # Serve solo se le pagine restano su GitHub e le note vanno su questo server
       ORIGINI: "https://gianlucacelante.github.io"
     volumes:
       - note:/dati
+  tunnel:                                   # da' un indirizzo https pubblico al solo sito, senza account. Se riparte, l'indirizzo cambia
+    image: cloudflare/cloudflared:latest
+    profiles: [demo]
+    command: tunnel --no-autoupdate --url http://sito:8080
+    restart: unless-stopped
+    depends_on:
+      sito:
+        condition: service_healthy
 volumes:
   note:
     name: sara-polo-note
