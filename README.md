@@ -41,25 +41,25 @@ Nel codice hanno la classe `manca`, `ritratto`, `foto` o `studio`:
 
     npx serve .
 
-## Sito e note in un container
+## Note della cliente
 
-Un solo container serve le tre proposte e conserva le note lasciate con «Lascia una nota».
+Il sito sta su GitHub Pages. Le note lasciate con «Lascia una nota» arrivano a un container sul proprio computer, attraverso un tunnel https temporaneo (Cloudflare, senza account).
 
 ```sh
 git clone https://github.com/GianlucaCelante/sara-polo-psicologa.git
 cd sara-polo-psicologa
-docker compose --profile demo up -d --build
-docker compose logs tunnel
+sh collega.sh
 ```
 
-Nel secondo comando compare un indirizzo https che finisce con `trycloudflare.com`: è quello da mandare. Vale finché il computer è acceso e i container girano; se il tunnel riparte, l'indirizzo cambia. Su questo computer il sito è anche su http://localhost:8080.
+Lo script accende il container e il tunnel, scrive l'indirizzo del tunnel in `assets/server.json` e lo pubblica. Servono Docker acceso e il permesso di push sul repository. Su Windows si lancia da Git Bash.
 
-- **Spegnere tutto:** `docker compose --profile demo stop`. Le note restano.
-- **Su un server:** `PORTA_ESTERNA=0.0.0.0:8080 docker compose up -d --build`, dietro un indirizzo https.
-
-- **Leggere le note:** aprire una proposta aggiungendo `#note` all'indirizzo, per esempio `/proposta-b-in-due/#note`.
+- **Dopo un riavvio del computer:** lanciare di nuovo `sh collega.sh`, perché l'indirizzo del tunnel cambia. Il link del sito resta lo stesso.
+- **A computer spento:** il sito si vede comunque. Le note restano nel browser di chi le scrive e partono quando riapre il sito a computer acceso.
+- **Leggere le note:** aggiungere `#note` all'indirizzo di una proposta, per esempio `/proposta-b-in-due/#note`.
 - **Copia di sicurezza:** `docker compose exec -T sito node -e "process.stdout.write(require('fs').readFileSync('/dati/note.json'))" > note.json`
-- **Aggiornare:** `git pull && docker compose up -d --build`. Il tunnel non si ferma e l'indirizzo resta lo stesso. Le note stanno nel volume `sara-polo-note` e non si perdono (si cancellano solo con `docker compose down -v`).
-- **Pagine su GitHub e note sul server:** scrivere l'indirizzo https del server in `SERVER`, all'inizio di `assets/note.js`.
+- **Spegnere:** `docker compose --profile demo stop`. Le note restano nel volume `sara-polo-note` (si cancellano solo con `docker compose down -v`).
+- **Finita la demo:** svuotare l'indirizzo in `assets/server.json`.
 
-Chi conosce l'indirizzo può leggere e scrivere note: non c'è un accesso con password.
+Il container serve anche il sito, su http://localhost:8080: si può usare da solo con `docker compose up -d --build`, o su un server con `PORTA_ESTERNA=0.0.0.0:8080`.
+
+Non c'è una password: chi conosce l'indirizzo può leggere e scrivere note.

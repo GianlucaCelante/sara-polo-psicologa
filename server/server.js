@@ -24,7 +24,7 @@ function controlla(c) {
   try {
     if (!/^[a-z0-9-]{1,60}$/.test(c.pagina)) throw new Error('pagina');
     if (typeof c.e !== 'string' || !/^[\d.]{0,160}$/.test(c.e)) throw new Error('e');
-    return { pagina: c.pagina, nome: testo(c.nome, 60, 'nome'), e: c.e, x: numero(c.x, 'x'), y: numero(c.y, 'y'), q: c.q === null ? null : numero(c.q, 'q'), su: testo(c.su, 140, 'su'), t: testo(c.t, 4000, 't') };
+    return { pagina: c.pagina, nome: testo(c.nome, 60, 'nome'), e: c.e, x: numero(c.x, 'x'), y: numero(c.y, 'y'), q: c.q === null ? null : numero(c.q, 'q'), su: testo(c.su, 140, 'su'), t: testo(c.t, 4000, 't'), ...(typeof c.k === 'string' && /^[0-9a-f]{32}$/.test(c.k) ? { k: c.k } : {}) };
   } catch (e) { throw new Errore(400, 'Campo non valido: ' + e.message); }
 }
 let finestra = 0, scritture = 0;
@@ -41,7 +41,8 @@ async function api(req, res, via) {
   if (via === '' && req.method === 'GET') return manda(200, { note: vive() });
   if (via === '' && req.method === 'POST') {
     frena(); const n = { id: randomUUID(), ...controlla(await corpo(req)), scritta: new Date().toISOString() };
-    if (note.length >= MAX_NOTE) throw new Errore(507, 'Archivio pieno'); await scrivi(v => [...v, n]); return manda(201, n);
+    if (note.length >= MAX_NOTE) throw new Errore(507, 'Archivio pieno');
+    const gia = v => n.k && v.find(o => o.k === n.k); await scrivi(v => gia(v) ? v : [...v, n]); return manda(201, gia(note) || n);   // spedita due volte: resta una
   }
   if (id && (req.method === 'PUT' || req.method === 'DELETE')) {
     frena(); let cambio;

@@ -1,42 +1,57 @@
 /* Note sulle proposte: un tastino in fondo alla pagina attiva la modalita', poi si tocca il punto da commentare.
-   Con il server (cartella server, Dockerfile) le note si salvano li' e le vede chiunque apra il sito.
+   Con il server (cartella server, Dockerfile) le note si salvano li' e le vede chiunque apra il sito. Se e' spento aspettano nel browser e partono dopo.
    Senza server restano nel browser e si inviano con WhatsApp, email o copia: il messaggio ha un link che le mostra al loro posto.
    Serve solo per la demo: per toglierlo basta eliminare questo file e la riga <script> nelle tre pagine. */
 (function () {
-  var SERVER = '';                                                                  // indirizzo del server, solo se le pagine stanno da un'altra parte (es. 'https://note.esempio.it')
   var NOME = document.currentScript.dataset.nome, QUI = location.pathname.replace(/index\.html$/, ''), BASE = QUI.replace(/[^\/]+\/$/, '');
   var CHIAVE = 'note-proposte:' + BASE, ACCESO = 'note-accese:' + BASE, memoria = {};
   var attiva = false, lettura = false, note = [], aperta = null, ospite, radice, segni, giro = 0;
 
-  var PAGINA = QUI.slice(BASE.length, -1), API = SERVER ? SERVER.replace(/\/$/, '') + '/api/note' : /\.github\.io$/.test(location.hostname) ? '' : BASE + 'api/note';
+  /* Il server risponde accanto al sito (container) oppure, quando le pagine stanno su GitHub, all'indirizzo scritto in assets/server.json */
+  var PAGINA = QUI.slice(BASE.length, -1), SU_GITHUB = /\.github\.io$/.test(location.hostname), API = SU_GITHUB ? null : BASE + 'api/note', daUnire = false, invio = null;
+  function indirizzo() {
+    if (API !== null) return Promise.resolve();
+    return fetch(BASE + 'assets/server.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
+      var u = String(v.server || '').replace(/\/+$/, ''); API = /^https:\/\/[a-z0-9.-]+(:\d+)?$/.test(u) ? u + '/api/note' : ''; if (API) archivio = true;   // c'e' un server: anche se ora e' spento, le note aspettano lui
+    }).catch(function () { /* senza rete si riprova la volta dopo */ });
+  }
   var archivio = false, salvate = [], avviso = '';                                  // archivio: c'e' un server. salvate: tutte le note che conserva
 
   function chiama(metodo, via, dati) {
     return fetch(API + via, { method: metodo, cache: 'no-store', headers: dati ? { 'Content-Type': 'application/json' } : {}, body: dati && JSON.stringify(dati), signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined })
       .then(function (r) { if (r.ok) return r.json(); var e = new Error('stato ' + r.status); e.stato = r.status; throw e; });
   }
-  function spedisci(n, pagina, nome) { return chiama('POST', '', { pagina: pagina, nome: nome, e: n.e, x: n.x, y: n.y, q: n.q, su: n.su, t: n.t }).then(function (v) { salvate.push(v); return v; }); }
+  function spedisci(n, pagina, nome) { return chiama('POST', '', { pagina: pagina, nome: nome, e: n.e, x: n.x, y: n.y, q: n.q, su: n.su, t: n.t, k: n.k = n.k || chiave() }).then(function (v) { if (!salvate.some(function (s) { return s.id === v.id; })) salvate.push(v); return v; }); }
+  function chiave() { var a = crypto.getRandomValues(new Uint8Array(16)), s = ''; a.forEach(function (b) { s += (b + 256).toString(16).slice(1); }); return s; }   // la stessa nota spedita due volte resta una sola
   /* legge le note dal server e ci porta quelle rimaste in sospeso nel browser */
   function carica() {
-    if (!API) return Promise.resolve();
-    return chiama('GET', '').then(function (v) { if (!v || !Array.isArray(v.note)) throw new SyntaxError(); archivio = true; salvate = v.note; return svuota(); })
-      .catch(function (e) { archivio = archivio || !!SERVER || e.stato >= 500 || (!e.stato && !(e instanceof SyntaxError)); })
-      .then(unisci);
+    return indirizzo().then(function () {
+      if (!API) return;
+      return chiama('GET', '').then(function (v) { if (!v || !Array.isArray(v.note)) throw new SyntaxError(); archivio = true; salvate = v.note; return svuota(); })
+        .catch(function (e) { archivio = archivio || e.stato >= 500 || (!e.stato && !(e instanceof SyntaxError)); });
+    }).then(unisci);
   }
-  function svuota() {
-    var t = leggiTutte(), fila = Promise.resolve();
-    Object.keys(t).forEach(function (p) { t[p].note.slice().forEach(function (n) {
-      fila = fila.then(function () { return spedisci(n, p.slice(BASE.length, -1), t[p].nome); }).then(function () { t[p].note.splice(t[p].note.indexOf(n), 1); if (!t[p].note.length) delete t[p]; conserva(t); });
-    }); });
-    return fila.catch(function () { /* restano in sospeso, si riprova dopo */ });
+  function svuota() {                                                               // una alla volta, rileggendo ogni volta cosa resta: intanto se ne possono scrivere altre
+    if (invio) return invio;
+    var avanti = function () {
+      var t = leggiTutte(), p = Object.keys(t)[0], n = p && t[p].note[0]; if (!n) return;
+      if (!n.k) { n.k = chiave(); conserva(t); }
+      return spedisci(n, p.slice(BASE.length, -1), t[p].nome).then(function () {
+        t = leggiTutte(); if (t[p]) { t[p].note = t[p].note.filter(function (v) { return v.k !== n.k; }); if (!t[p].note.length) delete t[p]; conserva(t); } return avanti();
+      });
+    };
+    return invio = Promise.resolve().then(avanti).catch(function () { /* restano in sospeso, si riprova dopo */ }).then(function () { invio = null; });
   }
-  function unisci() { var s = (leggiTutte()[QUI] || {}).note || []; note = archivio ? salvate.filter(function (n) { return n.pagina === PAGINA; }).concat(s) : s; }
+  function unisci() {
+    if (foglio && !foglio.hidden && aperta) { daUnire = true; return; } daUnire = false;   // non si toccano le note mentre se ne scrive una
+    var s = (leggiTutte()[QUI] || {}).note || []; note = archivio ? salvate.filter(function (n) { return n.pagina === PAGINA; }).concat(s) : s;
+  }
   function sospese() { var t = leggiTutte(), n = 0; for (var k in t) n += t[k].note.length; return archivio ? n : 0; }
   function conserva(t) { memoria = t; try { localStorage.setItem(CHIAVE, JSON.stringify(t)); } catch (e) { /* navigazione privata: restano finche' la pagina e' aperta */ } }
 
   function leggiTutte() { try { return JSON.parse(localStorage.getItem(CHIAVE)) || {}; } catch (e) { return memoria; } }
   function salva() {
-    var t = leggiTutte(), v = note.filter(function (n) { return !n.id; }); if (v.length) t[QUI] = { nome: NOME, note: v.map(function (n) { return { e: n.e, x: n.x, y: n.y, q: n.q, su: n.su, t: n.t }; }) }; else delete t[QUI];
+    var t = leggiTutte(), v = note.filter(function (n) { return !n.id; }); if (v.length) t[QUI] = { nome: NOME, note: v.map(function (n) { return { e: n.e, x: n.x, y: n.y, q: n.q, su: n.su, t: n.t, k: n.k = n.k || chiave() }; }) }; else delete t[QUI];
     conserva(t);
   }
   function ricorda(si) { try { si ? sessionStorage.setItem(ACCESO, '1') : sessionStorage.removeItem(ACCESO); } catch (e) { /* niente */ } }
@@ -114,11 +129,11 @@
   function faiBarra() {
     barra.textContent = ''; barra.hidden = !foglio.hidden; var tot = lettura ? note.length : conta();
     if (lettura) return metti(barra, crea('p', '', quante(tot)), crea('button', 't', 'Leggi', function () { leggi(0); }), crea('button', 't v', 'Chiudi', spegni));
-    var via = sospese(), p = crea('p', '', avviso || (via ? quante(via) + (via === 1 ? ' non ancora salvata' : ' non ancora salvate') : 'Tocca il punto da commentare')); p.setAttribute('role', 'status');
+    var via = sospese(), p = crea('p', '', avviso || (via ? quante(via) + (via === 1 ? ' in attesa di invio' : ' in attesa di invio') : 'Tocca il punto da commentare')); p.setAttribute('role', 'status');
     metti(barra, p, tot ? crea('button', 't', (archivio ? 'Note (' : 'Invia (') + tot + ')', rivedi) : null, crea('button', 't v', 'Esci', spegni));
   }
   function conta() { var t = leggiTutte(), n = 0; for (var k in t) if (k !== QUI) n += t[k].note.length; if (archivio) salvate.forEach(function (s) { if (s.pagina !== PAGINA) n++; }); return n + note.length; }
-  function chiudi() { aperta = null; foglio.hidden = true; foglio.textContent = ''; disegnaSegni(); faiBarra(); }
+  function chiudi() { aperta = null; foglio.hidden = true; foglio.textContent = ''; if (daUnire) unisci(); disegnaSegni(); faiBarra(); }
   function apri(etichetta) { foglio.textContent = ''; foglio.hidden = false; foglio.scrollTop = 0; foglio.setAttribute('aria-label', etichetta); faiBarra(); }
 
   function scrivi(n, nuova) {
@@ -131,11 +146,11 @@
       var t = area.value.trim(); if (occupato) return; if (!t) return area.focus();
       if (!archivio || (!nuova && !n.id)) { n.t = t; if (nuova) note.push(n); salva(); return chiudi(); }
       attendi(true);
-      if (nuova) { n.t = t; spedisci(n, PAGINA, NOME).then(function (v) { note.push(v); fatto('Nota salvata'); }, function () { note.push(n); salva(); fatto(''); }); }   // se il server non risponde la nota resta qui, in sospeso
+      if (nuova) { n.t = t; spedisci(n, PAGINA, NOME).then(function () { daUnire = true; fatto('Nota salvata'); }, function () { note.push(n); salva(); fatto(''); }); }   // se il server non risponde la nota resta qui, in sospeso
       else chiama('PUT', '/' + n.id, { t: t }).then(function () { n.t = t; fatto('Nota salvata'); }, male);
     };
     var via = function () {
-      if (occupato) return; var togli = function () { note.splice(note.indexOf(n), 1); salvate = salvate.filter(function (s) { return s !== n; }); salva(); };
+      if (occupato) return; var togli = function () { note = note.filter(function (s) { return s !== n; }); salvate = salvate.filter(function (s) { return s !== n; }); salva(); };
       if (!n.id) { togli(); return chiudi(); } attendi(true); chiama('DELETE', '/' + n.id).then(function () { togli(); fatto('Nota eliminata'); }, function (e) { if (e.stato === 404) { togli(); fatto('Nota eliminata'); } else male(e); });
     };
     area.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) ok(); });
@@ -178,14 +193,14 @@
     Object.keys(gruppi).sort().forEach(function (p) {
       metti(lista, crea('li', 'pagina', gruppi[p].nome)); gruppi[p].note.forEach(function (n) {
         var apre = null; if (p === PAGINA) apre = crea('button', 't n', 'Vai', function () { vai(n); scrivi(n, false); }); else if (n.id) { apre = crea('a', 't n', 'Vai'); apre.href = BASE + p + '/#nota=' + n.id; }
-        metti(lista, metti(crea('li'), crea('p', 'su-cosa', n.su + (n.id ? '' : ' (non ancora salvata)')), crea('p', 'testo', n.t), apre && metti(crea('div', 'riga'), apre)));
+        metti(lista, metti(crea('li'), crea('p', 'su-cosa', n.su + (n.id ? '' : ' (in attesa di invio)')), crea('p', 'testo', n.t), apre && metti(crea('div', 'riga'), apre)));
       });
     });
     var tot = conta(), riga = crea('div', 'riga'), esito = crea('p', 'esito'); esito.setAttribute('role', 'status');
     metti(foglio, crea('h2', '', tot ? (tot === 1 ? '1 nota' : tot + ' note') : 'Ancora nessuna nota'), lista, riga, esito);
     if (via) {
       var wa = crea('a', 't v', 'Invia con WhatsApp'); wa.target = '_blank'; wa.rel = 'noopener'; messaggio(tutte).then(function (m) { wa.href = 'https://wa.me/?text=' + encodeURIComponent(m); });
-      metti(riga, crea('button', 't s', 'Riprova a salvare', function () { esito.textContent = 'Salvo…'; carica().then(function () { disegnaSegni(); elenco(); if (sospese()) foglio.querySelector('.esito').textContent = 'Il server non risponde. Le note restano su questo dispositivo.'; }); }), wa);
+      metti(riga, crea('button', 't s', 'Riprova', function () { esito.textContent = 'Invio…'; carica().then(function () { disegnaSegni(); elenco(); if (sospese()) foglio.querySelector('.esito').textContent = 'Ora non riesco a inviarle. Restano su questo dispositivo e partono da sole quando riapri il sito.'; }); }), wa);
     }
     metti(riga, crea('button', 't v', 'Chiudi', chiudi)); foglio.querySelector('a, button').focus({ preventScroll: true });
   }
@@ -221,7 +236,9 @@
     if (attiva) return; attiva = true; monta(); ospite.hidden = false; ospite.style.display = ''; document.documentElement.classList.toggle('con-note', !lettura); disegnaSegni(); faiBarra(); segui();
     addEventListener('click', tocco, true); addEventListener('keydown', tasto); if (!lettura) ricorda(true);
   }
-  function entra() { return carica().then(function () { if (attiva) { disegnaSegni(); faiBarra(); } else accendi(); }); }
+  function aggiorna() { return carica().then(function () { if (attiva && !lettura && foglio.hidden) { disegnaSegni(); faiBarra(); } }); }
+  function entra() { accendi(); return aggiorna(); }                                // si puo' scrivere subito, le note salvate arrivano appena il server risponde
+  setInterval(function () { if (attiva && !lettura && sospese()) aggiorna(); }, 20000);
   function spegni() {
     attiva = false; cancelAnimationFrame(giro); chiudi(); ospite.style.display = 'none'; document.documentElement.classList.remove('con-note'); removeEventListener('click', tocco, true); removeEventListener('keydown', tasto); ricorda(false);
     if (lettura) { lettura = false; history.replaceState(null, '', QUI); unisci(); }
@@ -238,5 +255,5 @@
     spacchetta(m[1]).then(function (v) { if (attiva) spegni(); lettura = true; note = v; accendi(); setTimeout(function () { leggi(0); }, 700); }).catch(function () { /* link incompleto: si vede la pagina normale */ });
     return true;
   }
-  addEventListener('hashchange', daLink); if (!daLink()) { if (ricordato()) entra(); else if (API && Object.keys(leggiTutte()).length) carica(); }
+  addEventListener('hashchange', daLink); if (!daLink()) { if (ricordato()) entra(); else if (Object.keys(leggiTutte()).length) carica(); }
 })();

@@ -1,6 +1,4 @@
-# Demo dal proprio computer, con un indirizzo https temporaneo da mandare:
-#   docker compose --profile demo up -d --build
-#   docker compose logs tunnel          (l'indirizzo e' quello che finisce con trycloudflare.com)
+# Per raccogliere le note dal sito su GitHub: sh collega.sh
 # Solo in locale: docker compose up -d --build, poi http://localhost:8080
 # Su un server, per rispondere anche da fuori: PORTA_ESTERNA=0.0.0.0:8080 docker compose up -d --build
 services:
@@ -13,7 +11,7 @@ services:
     ports:
       - "${PORTA_ESTERNA:-127.0.0.1:8080}:8080"
     environment:
-      # Serve solo se le pagine restano su GitHub e le note vanno su questo server
+      # Le pagine su GitHub possono scrivere le note qui
       ORIGINI: "https://gianlucacelante.github.io"
     volumes:
       - note:/dati
