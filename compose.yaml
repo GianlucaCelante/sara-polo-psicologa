@@ -1,4 +1,4 @@
-# Per raccogliere le note dal sito su GitHub: sh collega.sh
+# Per raccogliere le note dal sito su GitHub: .\collega.ps1 (Windows) oppure sh collega.sh
 # Solo in locale: docker compose up -d --build, poi http://localhost:8080
 # Su un server, per rispondere anche da fuori: PORTA_ESTERNA=0.0.0.0:8080 docker compose up -d --build
 services:

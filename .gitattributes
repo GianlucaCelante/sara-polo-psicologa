@@ -1,0 +1,2 @@
+# Gli script per sh devono restare con le righe di Unix anche su Windows
+*.sh text eol=lf

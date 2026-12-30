@@ -17,12 +17,12 @@ done
 if [ -z "$URL" ]; then echo "Il tunnel non ha dato un indirizzo. Guarda: docker compose logs tunnel"; exit 1; fi
 
 printf '{ "server": "%s" }\n' "$URL" > assets/server.json
-if git diff --quiet -- assets/server.json; then
-  echo "Indirizzo invariato: $URL"
-else
-  git commit --quiet -m "Indirizzo del server delle note" -- assets/server.json
+git diff --quiet -- assets/server.json || git commit --quiet -m "Indirizzo del server delle note" -- assets/server.json
+if [ "$(git rev-list --count '@{u}..HEAD')" -gt 0 ]; then      # anche se un invio precedente non era riuscito
   git push --quiet
   echo "Collegato: $URL (il sito lo usa tra un minuto circa)"
+else
+  echo "Gia' collegato: $URL"
 fi
 echo "Link da mandare:  https://gianlucacelante.github.io/sara-polo-psicologa/"
 echo "Leggere le note:  https://gianlucacelante.github.io/sara-polo-psicologa/proposta-b-in-due/#note"

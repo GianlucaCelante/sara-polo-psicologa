@@ -48,12 +48,13 @@ Il sito sta su GitHub Pages. Le note lasciate con «Lascia una nota» arrivano a
 ```sh
 git clone https://github.com/GianlucaCelante/sara-polo-psicologa.git
 cd sara-polo-psicologa
-sh collega.sh
+.\collega.ps1      # Windows, da PowerShell
+sh collega.sh      # Mac e Linux
 ```
 
-Lo script accende il container e il tunnel, scrive l'indirizzo del tunnel in `assets/server.json` e lo pubblica. Servono Docker acceso e il permesso di push sul repository. Su Windows si lancia da Git Bash.
+Lo script accende il container e il tunnel, scrive l'indirizzo del tunnel in `assets/server.json` e lo pubblica. Servono Docker acceso e il permesso di push sul repository.
 
-- **Dopo un riavvio del computer:** lanciare di nuovo `sh collega.sh`, perché l'indirizzo del tunnel cambia. Il link del sito resta lo stesso.
+- **Dopo un riavvio del computer:** lanciare di nuovo lo script, perché l'indirizzo del tunnel cambia. Il link del sito resta lo stesso.
 - **A computer spento:** il sito si vede comunque. Le note restano nel browser di chi le scrive e partono quando riapre il sito a computer acceso.
 - **Leggere le note:** aggiungere `#note` all'indirizzo di una proposta, per esempio `/proposta-b-in-due/#note`.
 - **Copia di sicurezza:** `docker compose exec -T sito node -e "process.stdout.write(require('fs').readFileSync('/dati/note.json'))" > note.json`
