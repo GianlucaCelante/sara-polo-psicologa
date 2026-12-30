@@ -8,7 +8,7 @@
   var attiva = false, lettura = false, note = [], aperta = null, ospite, radice, segni, giro = 0;
 
   /* Il server risponde accanto al sito (container) oppure, quando le pagine stanno su GitHub, all'indirizzo scritto in assets/server.json */
-  var PAGINA = QUI.slice(BASE.length, -1), SU_GITHUB = /\.github\.io$/.test(location.hostname), API = SU_GITHUB ? null : BASE + 'api/note', daUnire = false, invio = null;
+  var PAGINA = QUI.slice(BASE.length, -1), SU_GITHUB = /\.github\.io$/.test(location.hostname), API = SU_GITHUB ? null : BASE + 'api/note', daUnire = false, invio = null, muto = false;   // muto: il server c'e' ma ora non risponde
   function indirizzo() {
     if (API !== null) return Promise.resolve();
     return fetch(BASE + 'assets/server.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
@@ -27,8 +27,8 @@
   function carica() {
     return indirizzo().then(function () {
       if (!API) return;
-      return chiama('GET', '').then(function (v) { if (!v || !Array.isArray(v.note)) throw new SyntaxError(); archivio = true; salvate = v.note; return svuota(); })
-        .catch(function (e) { archivio = archivio || e.stato >= 500 || (!e.stato && !(e instanceof SyntaxError)); });
+      return chiama('GET', '').then(function (v) { if (!v || !Array.isArray(v.note)) throw new SyntaxError(); archivio = true; muto = false; salvate = v.note; return svuota(); })
+        .catch(function (e) { archivio = archivio || e.stato >= 500 || (!e.stato && !(e instanceof SyntaxError)); muto = archivio; });
     }).then(unisci);
   }
   function svuota() {                                                               // una alla volta, rileggendo ogni volta cosa resta: intanto se ne possono scrivere altre
@@ -92,8 +92,8 @@
     + '.segno{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;pointer-events:auto;display:grid;place-items:center}'
     + '.segno span{width:30px;height:30px;border-radius:50% 50% 50% 4px;background:#1b2524;color:#fff;border:2px solid #fff;box-shadow:0 2px 8px rgb(0 0 0/.35);display:grid;place-items:center;font-size:.875rem;font-weight:600;line-height:1}'
     + '.segno.su span{background:#cb9a45;color:#1b2524}'
-    + '.barra{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:8px;padding:8px 8px 8px 18px;border-radius:14px;background:#1b2524;color:#fff;box-shadow:0 6px 24px rgb(0 0 0/.3);pointer-events:auto}'
-    + '.barra p{margin:0;padding-right:6px;line-height:1.25;font-size:.9375rem}'
+    + '.barra{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(26rem,calc(100% - 24px));display:flex;align-items:center;gap:8px;padding:8px 8px 8px 18px;border-radius:14px;background:#1b2524;color:#fff;box-shadow:0 6px 24px rgb(0 0 0/.3);pointer-events:auto}'
+    + '.barra p{flex:1;margin:0;padding-right:6px;line-height:1.25;font-size:.9375rem}'
     + '.t{min-height:44px;padding:0 14px;border-radius:9px;border:1px solid transparent;background:#fff;color:#1b2524;font-weight:600;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}'
     + '.t.v{background:transparent;color:inherit;border-color:currentColor;font-weight:500}.t.s{background:#1b2524;color:#fff}.t.n{background:none;font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:0 8px}'
     + '.foglio{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--tastiera,0px) + env(safe-area-inset-bottom));width:min(27rem,calc(100% - 24px));max-height:calc(100% - 24px - var(--tastiera,0px));overflow:auto;overscroll-behavior:contain;padding:18px;border-radius:14px;background:#fff;box-shadow:0 10px 40px rgb(0 0 0/.35);pointer-events:auto}'
@@ -197,10 +197,11 @@
       });
     });
     var tot = conta(), riga = crea('div', 'riga'), esito = crea('p', 'esito'); esito.setAttribute('role', 'status');
-    metti(foglio, crea('h2', '', tot ? (tot === 1 ? '1 nota' : tot + ' note') : 'Ancora nessuna nota'), lista, riga, esito);
+    metti(foglio, crea('h2', '', tot ? quante(tot) : muto ? 'Note non disponibili' : 'Ancora nessuna nota'), muto ? crea('p', 'su-cosa', 'Ora non riesco a leggere le note già salvate. Non sono perse: riprova tra poco.') : null, lista, riga, esito);
+    if (via || muto) metti(riga, crea('button', 't s', 'Riprova', function () { esito.textContent = 'Un momento…'; carica().then(function () { disegnaSegni(); elenco(); if (sospese()) foglio.querySelector('.esito').textContent = 'Ora non riesco a inviarle. Restano su questo dispositivo e partono da sole quando riapri il sito.'; }); }));
     if (via) {
       var wa = crea('a', 't v', 'Invia con WhatsApp'); wa.target = '_blank'; wa.rel = 'noopener'; messaggio(tutte).then(function (m) { wa.href = 'https://wa.me/?text=' + encodeURIComponent(m); });
-      metti(riga, crea('button', 't s', 'Riprova', function () { esito.textContent = 'Invio…'; carica().then(function () { disegnaSegni(); elenco(); if (sospese()) foglio.querySelector('.esito').textContent = 'Ora non riesco a inviarle. Restano su questo dispositivo e partono da sole quando riapri il sito.'; }); }), wa);
+      metti(riga, wa);
     }
     metti(riga, crea('button', 't v', 'Chiudi', chiudi)); foglio.querySelector('a, button').focus({ preventScroll: true });
   }
