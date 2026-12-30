@@ -1,5 +1,5 @@
 # Per raccogliere le note dal sito su GitHub: .\collega.ps1 (Windows) oppure sh collega.sh
-# Solo in locale: docker compose up -d --build, poi http://localhost:8080
+# Solo in locale: docker compose up -d --build, poi l'indirizzo che scrive: docker compose port sito 8080
 # Su un server, per rispondere anche da fuori: PORTA_ESTERNA=0.0.0.0:8080 docker compose up -d --build
 services:
   sito:
@@ -9,7 +9,8 @@ services:
     read_only: true
     security_opt: ["no-new-privileges:true"]
     ports:
-      - "${PORTA_ESTERNA:-127.0.0.1:8080}:8080"
+      # Senza PORTA_ESTERNA Docker sceglie da solo una porta libera, solo su questo computer: la dice "docker compose port sito 8080"
+      - "${PORTA_ESTERNA:-127.0.0.1:}:8080"
     environment:
       # Le pagine su GitHub possono scrivere le note qui
       ORIGINI: "https://gianlucacelante.github.io"

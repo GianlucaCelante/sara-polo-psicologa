@@ -61,6 +61,6 @@ Lo script accende il container e il tunnel, scrive l'indirizzo del tunnel in `as
 - **Spegnere:** `docker compose --profile demo stop`. Le note restano nel volume `sara-polo-note` (si cancellano solo con `docker compose down -v`).
 - **Finita la demo:** svuotare l'indirizzo in `assets/server.json`.
 
-Il container serve anche il sito, su http://localhost:8080: si può usare da solo con `docker compose up -d --build`, o su un server con `PORTA_ESTERNA=0.0.0.0:8080`.
+Il container serve anche il sito, solo su questo computer: l'indirizzo lo dice `docker compose port sito 8080`. Si può usare da solo con `docker compose up -d --build`, o su un server con `PORTA_ESTERNA=0.0.0.0:8080`.
 
 Non c'è una password: chi conosce l'indirizzo può leggere e scrivere note.
