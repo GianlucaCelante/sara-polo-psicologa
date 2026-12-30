@@ -2,7 +2,7 @@
    Ascolto e confronto: il filo va da una persona all'altra, come una voce.
    Fermarsi: ci si siede, e il filo davanti e' un groviglio.
    Dare spazio: in due lo si allarga, e la pallina ha aria intorno.
-   Trovare risorse: il filo diventa la scala, si sale tenendo la pallina, e dall'altra parte c'e' chi regge.
+   Trovare risorse: i due capi del filo si intrecciano in uno stelo, e la pallina diventa il fiore.
    Rosa e' chi arriva, giallo chi ascolta. Il disegno dipende solo dallo scorrimento, avanti e indietro. */
 (function () {
   var racconto = document.querySelector('.racconto'), scena = racconto.querySelector('.scena'), tela = scena.querySelector('canvas'), x = tela.getContext('2d');
@@ -48,10 +48,10 @@
     { tu: { x: 28, y: TERRA, s: 1.38, sd: 0, via: -300, a: 1 }, io: { x: 572, y: TERRA, s: 1.38, sd: 0, via: -300, a: 1 }, palla: [300, 236, 25], aria: [300, 236, 46], filo: 1 },
     { tu: { x: -34, y: TERRA, s: 1.2, sd: 1, via: -352, a: 1 }, io: { x: 690, y: TERRA, s: 1, sd: 0, via: -300, a: 0 }, palla: [410, 216, 30], aria: [410, 216, 60], filo: 0 },
     { tu: { x: -60, y: TERRA, s: 0.98, sd: 0, via: -300, a: 1 }, io: { x: 660, y: TERRA, s: 0.98, sd: 0, via: -300, a: 1 }, palla: [300, 300, 44], aria: [300, 300, 160], filo: 1 },
-    { tu: { x: 196, y: TERRA - 232, s: 0.86, sd: 0, via: -310, a: 1 }, io: { x: 660, y: TERRA, s: 1.02, sd: 0, via: -300, a: 1 }, palla: [384, 106, 27], aria: [384, 106, 46], filo: 1 }
+    { tu: { x: -50, y: TERRA, s: 1.04, sd: 0, via: -296, a: 1 }, io: { x: 650, y: TERRA, s: 1.04, sd: 0, via: -296, a: 1 }, palla: [300, 142, 38], aria: [300, 142, 78], filo: 1 }
   ];
-  /* La scala: il filo la disegna mentre la persona sale */
-  var ALZATA = 58, PEDATA = 68;
+  /* Le foglie: attacco, lunghezza, direzione, e quando spuntano */
+  var FOGLIE = [[297, 462, 108, -26, .56], [303, 424, 104, -154, .63], [304, 356, 94, -32, .7], [298, 322, 86, -148, .77]], VERDE = '#b9cdbf';
 
   /* Il filo in aria, tra una testa e l'altra: quattro disegni con gli stessi punti */
   var ARIA_N = 420;                                                             // 60 + 300 + 61 punti
@@ -65,7 +65,7 @@
     if (i === 0) v = [[a, [176, 292], [240, 288], [300, 286]], arco(300, 236, 50, 90, -270, 60), [[300, 286], [360, 288], [424, 292], b]];
     if (i === 1) { var gr = groviglio(410, 214), z = gr[gr.length - 1]; v = [[a, [a[0] + 4, a[1] - 52], [a[0] + 40, a[1] - 108], [a[0] + 104, a[1] - 96], [260, 232], [330, 296], gr[0]], gr, [z, [z[0] + 1, z[1] + 5], [z[0] + 1, z[1] + 9]]]; }
     if (i === 2) v = [[a, [60, 404], [160, 446], [300, 460]], anelli(300, 300, 160), [[300, 460], [440, 446], [540, 404], b]];
-    if (i === 3) v = [[a, [284, 164], [330, 157], [384, 154]], anelli(384, 106, 48), [[384, 154], [446, 166], [498, 258], [548, 338], b]];
+    if (i === 3) v = [[a, [62, 424], [128, 496], [212, 534], [280, 516], [306, 440], [293, 350], [305, 270], [300, 220]], anelli(300, 142, 78), [[300, 220], [293, 270], [306, 350], [294, 440], [320, 516], [388, 534], [472, 496], [538, 424], b]];
     return passi(curva(v[0]), 59).concat(passi(v[1], 299), passi(curva(v[2]), 60));
   }
   var VOLI = [0, 1, 2, 3].map(volo);
@@ -79,15 +79,11 @@
     var tu = misto(A.tu, B.tu, t), io = misto(A.io, B.io, t);
     if (i === 0) { tu.sd = parte(t, 0.2, 1); io.a = 1 - parte(t, 0, 0.45); }
     if (i === 1) { tu.sd = 1 - parte(t, 0, 0.7); io.a = parte(t, 0.25, 0.75); }
-    if (i === 2) {                                                                  // si sale un gradino alla volta, e il gradino si disegna sotto i piedi
-      a = parte(t, 0, 0.72); var c = Math.min(1, Math.max(0, (t - 0.2) / 0.8)) * 4, g = Math.min(3, Math.floor(c)), f = c - g, su = parte(f, 0, 0.7), avanti = parte(f, 0.08, 0.86);
-      tu.s = tra(A.tu.s, B.tu.s, parte(t, 0, 0.4)); tu.y = TERRA - ALZATA * (g + su); tu.x = tra(g ? -8 + PEDATA * (g - 1) : tra(A.tu.x, -14, parte(t, 0, 0.2)), g ? -8 + PEDATA * g : -8, avanti);
-    }
+    if (i === 2) a = parte(t, 0, 0.74);                                             // prima lo stelo, poi le foglie
     var P = persona(tu, 1), Q = persona(io, -1), sedile = P.base[1];
 
     // il filo, dal terreno a sinistra al terreno a destra
-    if (i === 2) { var v = [[SX, TERRA], [-8, TERRA]]; for (var n = 1; n <= g; n++) v.push([-8 + PEDATA * (n - 1), TERRA - ALZATA * n], [-8 + PEDATA * n, TERRA - ALZATA * n]); if (!g && !f) v.pop(); v.push(P.base); terra1 = v; }
-    else { var gamba = tu.x - 22 * tu.sd; terra1 = [[SX, TERRA], [gamba, TERRA], [gamba, sedile], P.base]; }
+    var gamba = tu.x - 22 * tu.sd; terra1 = [[SX, TERRA], [gamba, TERRA], [gamba, sedile], P.base];
     var aria = punti(VOLI[i], VOLI[i + 1], a), da = P.giro[60], ad = Q.giro[60], N = ARIA_N, tieni = i === 0 ? 1 - parte(t, 0.4, 0.9) : i === 1 ? parte(t, 0.1, 0.6) : 1, d0 = [da[0] - aria[0][0], da[1] - aria[0][1]], d1 = [(ad[0] - aria[N][0]) * tieni, (ad[1] - aria[N][1]) * tieni];
     aria = aria.map(function (q, n) { var u = Math.pow(1 - n / N, 5), w = Math.pow(n / N, 5), o = Math.sin(n / N * Math.PI) * 2.4; return [q[0] + d0[0] * u + d1[0] * w + Math.sin(ora * 0.8 + n / 34) * o, q[1] + d0[1] * u + d1[1] * w + Math.cos(ora * 0.7 + n / 29) * o]; });
     var primo = (nato < 1 ? passi(terra1, 40) : terra1).concat(P.schiena, P.giro, aria), secondo = Q.giro.slice().reverse().concat(Q.schiena.slice().reverse(), [Q.base, [DX, TERRA]]);
@@ -97,7 +93,6 @@
     var u = tela.width / LARGO; x.setTransform(u, 0, 0, u, MARGINE * u, 0); x.clearRect(-MARGINE, 0, LARGO, ALTO); x.lineJoin = x.lineCap = 'round';
     var palla = A.palla.map(function (q, n) { return tra(q, B.palla[n], a); }), largo = A.aria.map(function (q, n) { return tra(q, B.aria[n], a); });
     palla[0] += Math.cos(ora * 0.7) * 3; palla[1] += Math.sin(ora * 0.9) * 3; var colore = parte(nato, 0.1, 1);
-    if (i === 2) { x.globalAlpha = parte(t, 0.05, 0.4); x.fillStyle = ARIA; x.beginPath(); x.moveTo(-8, TERRA); for (n = 1; n < 5; n++) { var h = TERRA - ALZATA * n * parte(t, 0.02 * n, 0.3 + 0.03 * n); x.lineTo(-8 + PEDATA * (n - 1), h); x.lineTo(n < 4 ? -8 + PEDATA * n : 330, h); } x.lineTo(330, TERRA); x.fill(); }
     x.globalAlpha = colore; x.fillStyle = ARIA; tondo(largo, largo[2] + respiro * 2);
     x.save(); x.beginPath(); x.rect(-MARGINE, 0, LARGO, TERRA + 1); x.clip();
     x.globalAlpha = io.a * colore; x.fillStyle = BURRO; macchia(Q.corpo); tondo(Q.testa, Q.r);
@@ -106,9 +101,11 @@
     x.globalAlpha = 1; x.strokeStyle = BOSCO; x.lineWidth = TRATTO;
     traccia([[SX, TERRA], [tra(SX, DX, Math.min(1, nato * 1.4)), TERRA]]); x.stroke();
     if (tu.sd > 0.01) { x.globalAlpha = Math.min(1, tu.sd * 2); traccia([P.base, [tu.x + 96 * tu.s, sedile], [tu.x + 96 * tu.s, TERRA]]); x.stroke(); x.globalAlpha = 1; }
-    if (i === 2 && t > 0.8) {                                                       // l'ultimo tratto chiude la scala
-      var bordo = passi([[196, TERRA - ALZATA * 4], [330, TERRA - ALZATA * 4], [330, TERRA]], 60); traccia(bordo, Math.max(2, Math.round(61 * parte(t, 0.8, 1)))); x.stroke();
-    }
+    if (i === 2) FOGLIE.forEach(function (f, n) {                                    // le foglie spuntano una dopo l'altra
+      var g = parte(t, f[4], f[4] + 0.22), c = (f[3] + Math.sin(ora * 0.8 + n * 1.7) * 2.5) * GRADI, l = f[2] * g; if (g < 0.01) return;
+      var q = function (u, w) { return [f[0] + u * l * Math.cos(c) - w * l * Math.sin(c), f[1] + u * l * Math.sin(c) + w * l * Math.cos(c)]; }, v = curva([q(0, 0), q(.3, -.23), q(.68, -.2), q(1, 0), q(.68, .2), q(.3, .21)], true);
+      x.fillStyle = VERDE; macchia(v.map(function (e) { return [e[0] + 6 * g, e[1] + 3 * g]; })); traccia(v); x.closePath(); x.stroke(); traccia([q(0, 0), q(.6, 0)]); x.stroke();
+    });
     traccia(tutto, Math.max(2, fino)); x.stroke();
   }
 
