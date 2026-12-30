@@ -11,7 +11,7 @@
 
   var radice = document.documentElement, corsa = document.querySelector('.corsa'), scena = corsa.querySelector('.scena');
   var copertina = scena.querySelector('.copertina'), strati = [].slice.call(scena.querySelectorAll('.strati img')), sopra = scena.querySelector('.sopra');
-  var uno = scena.querySelector('.uno'), due = scena.querySelector('.due'), tre = scena.querySelector('.tre'), aree = [].slice.call(scena.querySelectorAll('.aree li'));
+  var uno = scena.querySelector('.uno'), due = scena.querySelector('.due'), tre = scena.querySelector('.tre'), aree = [].slice.call(scena.querySelectorAll('.aree li')), frasi = [].slice.call(uno.querySelectorAll('.guida, .spiega'));
   var D = [uno, due, tre].map(function (f) { return f.querySelector('.dentro'); });
   var L, A, t, vert, u = 0, meta = 0, giro = 0, mx = 0, my = 0, px = 0, py = 0, nato = performance.now();
   radice.classList.add('vivo');
@@ -40,9 +40,9 @@
       });
       var o = 1 - chiudi(q * 3.6); sopra.style.opacity = o; sopra.style.visibility = o ? 'visible' : 'hidden';
     }
-    // 2. le aree compaiono una alla volta
-    aree.forEach(function (li, i) { var e = dolce((u - 1.0 - i * 0.1) / 0.34); li.style.opacity = e; li.style.transform = 'translate3d(' + (1 - e) * -0.35 + 'em,0,0)'; });
-    uno.querySelector('.guida').style.opacity = dolce((u - 0.92) / 0.3);
+    // 2. il testo sotto non si vede finche' c'e' la copertina: compare scorrendo, prima le frasi e poi le aree una alla volta
+    aree.forEach(function (li, i) { var e = dolce((u - 0.95 - i * 0.1) / 0.34); li.style.opacity = e; li.style.transform = 'translate3d(' + (1 - e) * -0.35 + 'em,0,0)'; });
+    frasi.forEach(function (f, i) { f.style.opacity = dolce((u - 0.7 - i * 0.12) / 0.3); });
     // 3 e 4. i fogli scivolano sopra; quello che resta sotto arretra un poco
     var a = dolce((u - 2.25) / 0.9), b = dolce((u - 3.6) / 0.9);
     sposta(due, lato - 2 * t + (t - (lato - 2 * t)) * a); sposta(tre, lato - t + (2 * t - (lato - t)) * b);
